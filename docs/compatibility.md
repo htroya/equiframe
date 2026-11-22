@@ -4,14 +4,21 @@
 
 ## Current release evidence
 
-The 0.15.8 patch keeps the profile feature versions admitted by 0.14.0 and
-reads its existing detector bundles. New fits record producer 0.15.8. The bundled SERCOP forest retains its original training producer, 0.15.3.
-See [upgrading](upgrading.md) and the [documentation by version](versions.md).
+**0.15.8 is available as public Beta.** The [0.15.8 compatibility measurements](compatibility-0.15.8-measurements.md)
+record the exact wheel, dependency combinations, timings and pending cells.
+See the [0.15.8 release notes](https://github.com/htroya/equiframe/releases/tag/v0.15.8)
+for the scope of the release checks.
 
-EquiFrame 0.14.0 was published as a public Beta on 19 November 2026. Its
-[release notes](https://github.com/htroya/equiframe/releases/tag/v0.14.0)
-identify the public wheel and its release checks. The [0.14.0 errata](equiframe-0.14.0-errata.md)
-updates the publication information shipped in that wheel.
+### Historical 0.14.0 and 0.13.6 evidence
+
+**0.14.0 is published as public Beta** on PyPI and TestPyPI as of 19 November
+2026, together with the exactly paired benchmark package. Downloaded wheel and
+source-archive consumers passed on both indices. See the
+[0.14.0 release notes](https://github.com/htroya/equiframe/releases/tag/v0.14.0)
+for its Windows/Linux source and installed suites, Python 3.10–3.13 matrix,
+omissions and exact artifact hashes. The 0.13.6 maintenance pair is also published.
+Use the current version-specific [core](https://pypi.org/project/equiframe/0.14.0/)
+and [benchmark](https://pypi.org/project/equiframe-benchmark/0.14.0/) index pages.
 
 ### Historical 0.13.5 evidence
 
@@ -146,7 +153,7 @@ See [dependency/SBOM policy](dependencies.md) before upgrading transitives.
 
 ## Feature-version 1.1 admission
 
-EquiFrame 0.14.0 introduced `GroupedProfileFeature` under the existing profile API.
+The published 0.14.0 release adds `GroupedProfileFeature` under the existing profile API.
 Only explicit `feature_version="1.1"` admits it. The outer profile/model format
 markers remain 1.0 and the nested feature version identifies the extended
 formulas. Current readers preserve 1.0 payloads and fingerprints; previous
@@ -296,3 +303,7 @@ The benchmark declares `tomli` only below Python 3.11. Source-development tools
 use the same fallback from the explicitly declared development dependency.
 Normal pip resolution chooses compatible branches within unchanged native
 dependency ranges; the recorded locks identify those branches per Python.
+
+## Unreleased feature version 1.2
+
+Current development source explicitly admits feature version 1.2 and its mean/variance grouped metrics. The published 0.14.0 reader rejects 1.2; do not pass these new payloads to that reader. Outer format markers remain 1.0, and defaults and old feature formulas remain unchanged. Reviewed compatibility and schema fingerprints admit only the new enum alternatives. Exact experimental artifact identities and the legacy model-producer marker limitation are documented in the [public-data study](public-spending-evaluation.md). This does not publish a new stable producer or change earlier tags.

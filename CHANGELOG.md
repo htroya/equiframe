@@ -1,3 +1,14 @@
+## Unreleased — experimental grouped profile 1.2
+
+- Add `verify run --require-expected` to enforce an expected-artifact comparison in automated acceptance.
+- Apply the maintainer's manual TestPyPI and PyPI publication policy.
+
+- Add opt-in exact-rational mean and population variance of eligible group relative changes; preserve 1.0/1.1 defaults and old payloads.
+- Validate nested detector models once at public inference boundaries and reuse the canonical fit serialization for both fingerprints.
+- Review schema and stable-model enum expansions explicitly. No new index release is claimed.
+- Publish separate public-spending measurements, severity controls, tree paths and costs, including negative findings.
+- Simplify both public tutorials to an unversioned PyPI installation, explain their purpose in plain Spanish, and retain fully executed Linux notebook outputs.
+
 ## 0.15.8 - SERCOP null handling and reproducible installation
 
 - Exclude absent reference amounts from grouped SERCOP measurements. Keep NULL
@@ -15,7 +26,7 @@
 
 ## 0.15.3 - verify the packaged ETL example
 
-- Recognize the exact acceptance example resource in first-use kit and compatibility verification.
+- Recognize the exact [acceptance example](https://github.com/htroya/equiframe/blob/v0.15.3/docs/first-acceptance-0.15.3.md) in first-use kit and compatibility verification.
 - Test the resource mapping and byte binding in both verifiers.
 
 ## 0.15.2 - consistent first-use documentation

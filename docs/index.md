@@ -10,6 +10,12 @@ calibration, detection, false alarms and missed faults on labeled synthetic lots
 [Grouped execution profiles](grouped-profiles.md), introduced in 0.14.0:
 versioned input/output group metrics for existing preprocessing and detectors.
 
+[Measured detection, false alarms and API costs](detection-benchmark.md): a
+standalone generated-data experiment against the installed public 0.14.0 library.
+
+[Evaluation on public SERCOP data](equiframe-0.14.0-evaluation.md) reports
+detection, false alarms, misses and cost for the published 0.14.0 wheel.
+
 [Grouped numeric comparison](grouped-comparison.md), new in 0.13.1: compare sums
 for any grouping columns and numeric measure, with explicit coverage and
 zero-reference changes.
@@ -50,10 +56,16 @@ Consulta [fuentes](universal-sources.md), [ventanas](migration-ir.md) y
 
 ## Release status
 
-This handbook describes **0.15.8 Beta**. EquiFrame 0.14.0 was published
-on [PyPI](https://pypi.org/project/equiframe/0.14.0/) on 19 November 2026.
-Use the [release notes](https://github.com/htroya/equiframe/releases) for
-artifact hashes and the scope of each version's checks.
+**0.15.8** is the latest public Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
+
+**0.14.0 is published as public Beta**, together with the exactly paired
+`equiframe-benchmark`, on PyPI and TestPyPI since **19 November 2026**.
+Install the [core](https://pypi.org/project/equiframe/0.14.0/) and optional
+[benchmark](https://pypi.org/project/equiframe-benchmark/0.14.0/) from their
+version-specific pages. Its [release notes](https://github.com/htroya/equiframe/releases/tag/v0.14.0)
+identify source/installed tests, compatibility, omissions and the published
+artifact hashes. The 0.13.6 maintenance pair is also published on both indices.
+Downloaded consumers and source-archive rebuilds passed for both version pairs.
 See [current versus historical compatibility evidence](compatibility.md) and
 the [manual release procedure](releasing.md). Stable API and persisted-format
 commitments remain unchanged. Historical Alpha materials are preserved under
@@ -62,8 +74,8 @@ commitments remain unchanged. Historical Alpha materials are preserved under
 Project-owned code uses MIT. CycloneDX schemas, the SERCOP model and the
 included offline R interpreter and its native libraries retain their own
 licenses. See [licensing](licensing.md) and the packaged notices.
-There is no claimed production certification, scientific accuracy, independent
-human adoption, security-response SLA or accepted real data-warehouse integration.
+Production certification, scientific accuracy, security-response guarantees and
+data-warehouse acceptance each require their own evidence.
 
 Hernán Troya (`htroya`) is the maintainer and release/security owner, on a
 best-effort basis without a promised backup or response deadline. The public
@@ -97,8 +109,8 @@ sensitive details in a public issue.
 10. [Dependency inventory](dependencies.md), [security](security.md) and
    [release process](releasing.md): artifact identity, supply-chain evidence,
    disclosure and current release gates
-11. [Adoption](adoption.md) and [maintenance](maintenance.md): consented real-project
-    observations, later-change retention, useful issue reports and critical trust incidents
+11. [Operational validation](operational-validation.md) and [maintenance](maintenance.md):
+    execution receipts, compatibility measurements, detector evaluation and incident handling
 
 ## Artifact and integration guides
 
@@ -157,3 +169,5 @@ with an invalid expected result is still `not_evaluable`. Missing finalization,
 failed publication, resource exhaustion and an unhandled exception are never a
 pass. See [semantics](semantics.md) before using a result to approve a deployment
 or data publication.
+
+[Prueba sobre importes públicos](public-spending-evaluation.md), [fiabilidad](reliability.md) y [antecedentes](research-related-work.md): resultados reales del candidato experimental, sin atribuirlos a la distribución 0.14.0.

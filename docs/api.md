@@ -2,8 +2,9 @@
 
 [Handbook](index.md) · [Choose an API](choosing-api.md) · [Semantics](semantics.md) · [Compatibility](compatibility.md)
 
-Use `import equiframe as ef`. This reference describes the 0.15.8 implemented
-entry points and their bounded stability contracts. Signatures below use Python notation;
+Use `import equiframe as ef`. This reference tracks the entry points on the
+main branch. For an installed release, use its [versioned reference](versions.md).
+Signatures below use Python notation.
 `...` in a signature means the other documented optional arguments, not an
 executable example. The exhaustive exported namespace is `ef.__all__` and its
 per-name stability classifications are returned by `ef.get_stability_register()`.
@@ -611,3 +612,7 @@ right/full joins, `Deduplicate.keep="first"` and its deterministic `by`,
 `DecimalRound`, Decimal `Arithmetic` multiply/divide, and `LocalizeTimestamp`.
 These expression models are stable public exports in 0.12.0. Engine-specific
 rejections remain part of the capability contract, not fallback behavior.
+
+## Experimental profile 1.2
+
+The unreleased source admits explicit `feature_version="1.2"` for `GroupedProfileFeature` metrics `media_diferencia_relativa_grupo` and `varianza_diferencia_relativa_grupo`. They summarize nonnegative relative changes for common groups with nonzero valid input sums, can exceed one and retain undefined/unavailable states. Version 1.0 remains the default. See [formulas and measured limits](public-spending-evaluation.md) and [exact versus statistical conclusions](reliability.md).

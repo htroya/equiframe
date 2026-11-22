@@ -2,6 +2,9 @@
 
 ## Aceptación de cargas ETL
 
+El [ejemplo de primer uso de 0.15.3](https://github.com/htroya/equiframe/blob/v0.15.3/docs/first-acceptance-0.15.3.md) genera
+el lote, la referencia y solicitudes ejecutables para CI.
+
 Ejecuta `equiframe verify accept request.json --reference-binding binding.json`
 con el resultado esperado y el vínculo del generador de referencia.
 Declara claves de negocio,
@@ -13,6 +16,20 @@ El informe guarda el alcance y el vínculo autorizado. Usa
 `--require-execution` si también necesitas comprobar las ejecuciones
 capturadas y el plan de cada salida. La aprobación se refiere al contrato y al
 lote identificado en el informe.
+
+Desde 0.14.5, la salida y la referencia deben estar en archivos distintos.
+Si la misma ruta o un enlace duro apunta al mismo archivo, el código es 3.
+Usa `--reference-binding binding.json` para exigir además las huellas
+de la referencia, de las entradas del lote, del contrato y del plan.
+El generador de referencia debe entregar este archivo por un canal que el
+proceso que produjo la salida no pueda modificar. Consulta el
+[formato de la vinculación](api.md#10-command-line-interface).
+
+En la prueba temporal de 0.14.5, Isolation Forest detectó 9 de 24 fallos y
+alertó en 3 de 36 lotes correctos. La comparación exacta detectó los 24 fallos y
+aceptó los 36 lotes correctos. La prueba reservó los datos de octubre a diciembre
+de 2025 para medir el resultado después de entrenar y calibrar con meses
+anteriores. Consulta el [informe por mes y tipo de fallo](../validation/library_detection/results/temporal-0145/README.md).
 
 Si la transformación conserva sumas, declara un `AggregateCheck` por las
 claves de negocio sobre las filas que el filtro admite. Por ejemplo, un
@@ -31,6 +48,25 @@ sobre una salida equivalente sigue disponible como diagnóstico; una
 diferencia se rechaza incluso cuando el detector devuelve `no_alert`.
 Puedes producir la referencia con SQL, Python o R. Identifica la fuente y
 valida que la referencia cubra el mismo alcance que la carga.
+
+En una repetición con el wheel 0.14.4 se probaron 144 casos del corpus
+público de adjudicaciones, con 432 ejecuciones en Pandas, Polars y DuckDB.
+Se seleccionaron 80 casos normales y 64 fallos controlados por cuotas
+fijadas antes de puntuar. El esperado se calculó en Python desde las
+entradas. Las tres rutas de ejecución coincidieron.
+
+| Método | Fallos detectados (64) | Omisiones | Falsas alarmas (80 normales) |
+| --- | ---: | ---: | ---: |
+| Isolation Forest, modelo congelado del estudio 1.1 | 22 | 42 | 3 |
+| Comparación exacta de sumas por comprador y moneda | 64 | 0 | 0 |
+| Aceptación mediante comparación exacta completa | 64 | 0 | 0 |
+
+Se probaron eliminaciones de grupo, escalados, redistribuciones y cambios de un
+centavo. El resultado se refiere a ese conjunto y contrato. Las pruebas de CLI
+cubren también duplicados, claves inesperadas, reordenamiento válido y ausencia
+del esperado.
+[Recibo del wheel y resultados por caso](../validation/library_detection/results/operational-0144/replay.json) ·
+[Código de la repetición](../validation/library_detection/operational_replay.py)
 
 Object presence, completed execution, observed equivalence, agreement with an
 expected output and authorization to publish are different claims. A returned
@@ -163,5 +199,5 @@ python -I -O outcome_gates.py --work-dir outcome-evidence
 
 The script exits zero only after observing the expected assertion verdict for
 all four synthetic cases and verifying that implicit approval is rejected. Its
-checks also run with Python assertions disabled (`-O`). This is software behavior
-validation, not a claim of business correctness or human adoption.
+checks also run with Python assertions disabled (`-O`). Business correctness
+requires a contract and a reference for the intended operation.

@@ -17,8 +17,8 @@ development build. The experiments run with `0.15.0.dev1` identify that wheel
 and are reported separately from measurements on 0.14.0.
 [0.14.0 grouped profiles guide](https://github.com/htroya/equiframe/blob/v0.14.0/docs/grouped-profiles.md)
 
-The [exact-wheel public-data evaluation](https://github.com/htroya/equiframe/blob/main/docs/equiframe-0.14.0-evaluation.md)
-reports detection, false alarms, misses and cost for feature version 1.1.
+The [exact-wheel public-data evaluation](equiframe-0.14.0-evaluation.md) reports
+detection, false alarms, misses and cost for profile feature version 1.1.
 
 The 200-tree synthetic Isolation Forest probe timed a single profile at a
 median of 2.4 seconds in the review scenario. It included validation,

@@ -4,17 +4,21 @@
 
 <a id="english"></a>
 
-> **EquiFrame 0.15.8 Beta** includes a pretrained SERCOP Isolation Forest and an ETL review flow with R.
-> [Version 0.15.8 handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md)
-> · [First ETL check and CI gate](https://github.com/htroya/equiframe/blob/v0.15.8/docs/first-acceptance-0.15.8.md)
-> · [Documentation by version](https://github.com/htroya/equiframe/blob/v0.15.8/docs/versions.md)
-> [0.14.0 errata](https://github.com/htroya/equiframe/blob/v0.15.3/docs/equiframe-0.14.0-errata.md)
+> **Public Beta 0.15.8**
+> SERCOP excludes missing amounts from grouped sums. The
+> [CI example](docs/first-acceptance-0.15.8.md) checks the final decision.
+> Install [EquiFrame](https://pypi.org/project/equiframe/0.15.8/) and the optional,
+> exactly paired [equiframe-benchmark](https://pypi.org/project/equiframe-benchmark/0.15.8/).
+> [Release notes and SHA-256 hashes](https://github.com/htroya/equiframe/releases/tag/v0.15.8)
+> identify the published files. See the [release procedure](docs/releasing.md).
+>
+> Also available on TestPyPI. [EquiFrame](https://test.pypi.org/project/equiframe/0.15.8/) · [Benchmark](https://test.pypi.org/project/equiframe-benchmark/0.15.8/)
 
 # EquiFrame: semantic comparison and dataframe migration
 
-[Documentation](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) |
-[API](https://github.com/htroya/equiframe/blob/v0.15.8/docs/api.md) |
-[Examples](https://github.com/htroya/equiframe/blob/v0.15.8/docs/journeys.md) |
+[0.15.8 documentation](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) |
+[0.15.8 API](https://github.com/htroya/equiframe/blob/v0.15.8/docs/api.md) |
+[Documentation by version](docs/versions.md) |
 [Issues](https://github.com/htroya/equiframe/issues)
 
 `equiframe sercop model` checks the pretrained model in the base installation.
@@ -38,6 +42,10 @@ The distribution is classified **Beta**. Existing stable APIs and persisted
 formats retain their compatibility commitments; experimental workflows remain
 explicitly identified. See the [readiness review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/review-0132.md).
 
+
+[Public-data detection study](docs/public-spending-evaluation.md) · [Exact verdicts and statistical alerts](docs/reliability.md).
+Profile 1.2 is experimental.
+
 ## Install
 
 EquiFrame supports **Python 3.10, 3.11, 3.12 and 3.13**.
@@ -47,7 +55,9 @@ python -m pip install "equiframe[files,engines,ml]==0.15.8"
 python -m pip check
 ```
 
-The base installation is `python -m pip install equiframe==0.15.8`.
+The base installation is `python -m pip install equiframe==0.15.8`. It includes Arrow and the pretrained SERCOP
+Isolation Forest. Discrepancies can be reviewed offline with the bundled R
+runtime on Windows and Linux x64. [SERCOP guide](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md).
 Optional engines and machine-learning libraries are loaded when requested.
 
 | Extra | Purpose |
@@ -60,9 +70,28 @@ Optional engines and machine-learning libraries are loaded when requested.
 
 The standalone `review_with_r` API accepts an existing `Rscript` executable.
 See [dependencies](https://github.com/htroya/equiframe/blob/v0.15.8/docs/dependencies.md)
-and [supported ranges](https://github.com/htroya/equiframe/blob/main/pyproject.toml).
+and [supported ranges](https://github.com/htroya/equiframe/blob/v0.15.8/pyproject.toml).
+
+Use `equiframe sercop accept-execution` to check a completed `run.json` with
+an independent Arrow reference and its binding. The report identifies failed
+input or output constraints and retains the comparison, Isolation Forest and R findings.
+
+### Architect demo
+
+Install the DuckDB extra before running the demo. Choose a new output directory for each run.
+
+```bash
+python -m pip install "equiframe[duckdb]==0.15.8"
+python -I -m equiframe doctor --extra duckdb
+python -I -m equiframe demo --role architect --output sql-good
+```
 
 ## Quick start
+
+Beta 0.15.8 includes `verify accept`. The [ETL quickstart](docs/first-acceptance-0.15.8.md)
+generates a sample CSV, its reference binding and the requests for three CI
+outcomes. The checks return 0 for acceptance, 1 for a difference and 3 for
+unavailable evidence.
 
 Local file reading and comparison need no EquiFrame account or API key.
 Install the extra for the engine you use. The SERCOP command can run the included
@@ -115,6 +144,28 @@ equiframe dataset inspect orders.parquet
 The first command asks for a destination in an interactive terminal. Supply
 `--target` in automated jobs. Invalid inputs return a nonzero exit and an error
 on `stderr`.
+
+### Migrate your own data across engines
+
+EquiFrame supports all six directions among Pandas, Polars and DuckDB.
+For example, select Polars when loading invoices and convert the resulting
+native frame to a DuckDB relation.
+
+```python
+import equiframe as ef
+
+with ef.load_dataset("invoices.parquet", target="polars") as source:
+    with ef.convert_dataset(source, target="duckdb") as result:
+        print(result.frame.limit(5).df())
+```
+
+For ETL, declare the source engine, target engine, contract and a supported
+relational plan. Use `ef.migrate` or `equiframe migration run` to execute it,
+compare the two outputs and check an independent reference. The packaged
+SERCOP detector has its own profile. The conversion and native ETL APIs work
+with other domains using their own contracts.
+[Native ETL](https://github.com/htroya/equiframe/blob/v0.15.8/docs/migration-ir.md) ·
+[Examples](https://github.com/htroya/equiframe/blob/v0.15.8/docs/journeys.md)
 
 ## Compare independently produced results
 
@@ -210,6 +261,16 @@ and [R review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/r_review.md
 Registered callbacks and SQL are trusted application code; EquiFrame does not
 sandbox untrusted programs.
 
+See the [standalone detection benchmark](https://github.com/htroya/equiframe/blob/aca391da416a2027762d7f5d91d6408f432eb9a7/docs/detection-benchmark.md)
+for measured detection, false alarms and component API costs on generated cases,
+including missed errors and correct changes of workload.
+The [executed Isolation Forest notebook](docs/notebooks/03_isolation_forest.ipynb)
+shows training, calibration, false alarms and missed faults. The
+[0.14.0 evaluation receipt](validation/library_detection/results/public-spending-0140/manifest.json)
+and [0.15.0 temporal evaluation](validation/library_detection/results/temporal-0150/README.md)
+identify their respective wheels. The [inference timings](docs/performance.md#repetition-with-the-0151-wheel)
+describe the synthetic 200-tree experiment.
+
 ## Run a complete example
 
 The source distribution includes `examples/load_convert_compare.py`. It creates
@@ -238,7 +299,7 @@ Releases use `MAJOR.MINOR.PATCH`: patches preserve documented contracts, minor
 releases add compatible functionality, and breaking changes require migration
 notes. During `0.x`, consult the
 [upgrade guide](https://github.com/htroya/equiframe/blob/v0.15.8/docs/upgrading.md)
-and [changelog](https://github.com/htroya/equiframe/blob/main/CHANGELOG.md).
+and [changelog](https://github.com/htroya/equiframe/blob/v0.15.8/CHANGELOG.md).
 Release versions derive from reviewed Git tags.
 
 The source distribution includes `src/`, `py.typed`, examples, tests, schemas and
@@ -261,19 +322,30 @@ separate acceptance criteria.
 Original code is licensed under
 [MIT](https://github.com/htroya/equiframe/blob/main/LICENSE).
 Bundled CycloneDX schemas retain Apache-2.0. See
-[third-party notices](https://github.com/htroya/equiframe/blob/main/THIRD_PARTY_NOTICES.md)
-and [license scope](https://github.com/htroya/equiframe/blob/main/NOTICE.md).
+[third-party notices](https://github.com/htroya/equiframe/blob/v0.15.8/THIRD_PARTY_NOTICES.md)
+and [license scope](https://github.com/htroya/equiframe/blob/v0.15.8/NOTICE.md).
 
 ---
 
 <a id="espanol"></a>
 
-> **EquiFrame 0.15.8 Beta** incorpora un modelo SERCOP preentrenado y revisión ETL con R.
-> [Primera verificación ETL y ejemplo para CI](https://github.com/htroya/equiframe/blob/v0.15.8/docs/first-acceptance-0.15.8.md) · [Documentación por versión](docs/versions.md) · [Erratas de 0.14.0](docs/equiframe-0.14.0-errata.md)
+> **Beta pública 0.15.8**
+> SERCOP excluye de las sumas agrupadas los importes nulos que permite el contrato. El
+> [ejemplo para CI](docs/first-acceptance-0.15.8.md) comprueba la decisión integral.
+> Instala [EquiFrame](https://pypi.org/project/equiframe/0.15.8/) y, si lo necesitas,
+> [equiframe-benchmark](https://pypi.org/project/equiframe-benchmark/0.15.8/) de la misma versión.
+> Las [notas de publicación y huellas SHA-256](https://github.com/htroya/equiframe/releases/tag/v0.15.8)
+> identifican los archivos. Consulta el [procedimiento de publicación](docs/releasing.md).
+>
+> También disponible en TestPyPI. [EquiFrame](https://test.pypi.org/project/equiframe/0.15.8/) · [Benchmark](https://test.pypi.org/project/equiframe-benchmark/0.15.8/)
 
 # EquiFrame: comparación semántica y migración de datos en Python
 
-[Documentación](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [API](https://github.com/htroya/equiframe/blob/v0.15.8/docs/api.md) · [Ejemplos](https://github.com/htroya/equiframe/blob/v0.15.8/docs/journeys.md) · [Contribuir](https://github.com/htroya/equiframe/blob/main/CONTRIBUTING.md) · [Licencia MIT](https://github.com/htroya/equiframe/blob/main/LICENSE)
+[Manual de 0.15.8](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [API de 0.15.8](https://github.com/htroya/equiframe/blob/v0.15.8/docs/api.md) · [Documentación por versión](docs/versions.md) · [Contribuir](CONTRIBUTING.md) · [Licencia MIT](LICENSE)
+
+
+[Evaluación con datos públicos](docs/public-spending-evaluation.md) · [Fiabilidad y alertas estadísticas](docs/reliability.md).
+Las características 1.2 son experimentales.
 
 ## ¿Qué es EquiFrame?
 
@@ -335,7 +407,10 @@ python -m pip install "equiframe[files,engines,ml]==0.15.8"
 python -m pip check
 ```
 
-La instalación base puede hacerse con `python -m pip install equiframe==0.15.8`.
+La instalación base puede hacerse con `python -m pip install equiframe==0.15.8`. Incluye Arrow y el
+Isolation Forest preentrenado.
+En Windows y Linux x64, la revisión SERCOP de discrepancias usa el R
+incluido y funciona sin conexión. [Guía SERCOP](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md).
 Selecciona los extras necesarios para tu trabajo; el núcleo no importa los
 motores opcionales al ejecutar `import equiframe`.
 
@@ -367,15 +442,31 @@ Las dependencias de ejecución se seleccionan por capacidad:
 | `ml` | Isolation Forest y cálculo numérico con scikit-learn y NumPy. |
 | `eda`, `eda-charts` | Análisis exploratorio y gráficos opcionales. |
 
-`equiframe sercop accept` usa el R incluido para revisar discrepancias sin
-conexión en Windows y Linux x64. La API `review_with_r` también admite un
-`Rscript` existente para revisiones independientes de SERCOP.
-Usa `equiframe sercop accept-execution` para comprobar un `run.json` con
-la referencia independiente en Arrow y su archivo de vinculación.
-Las [versiones admitidas](https://github.com/htroya/equiframe/blob/main/pyproject.toml) y los
+La API `review_with_r` también admite un `Rscript` existente.
+Las [versiones admitidas](https://github.com/htroya/equiframe/blob/v0.15.8/pyproject.toml) y los
 [detalles de compatibilidad](https://github.com/htroya/equiframe/blob/v0.15.8/docs/compatibility.md) describen el soporte declarado.
 
+El comando `equiframe sercop accept-execution` valida un `run.json` con la
+referencia independiente en Arrow y su vinculación. El informe identifica
+las restricciones incumplidas y conserva los resultados de la comparación,
+Isolation Forest y R.
+
+### Demo de arquitecto
+
+Instala el extra de DuckDB antes de ejecutar el demo y usa un directorio nuevo para cada corrida.
+
+```bash
+python -m pip install "equiframe[duckdb]==0.15.8"
+python -I -m equiframe doctor --extra duckdb
+python -I -m equiframe demo --role architect --output sql-good
+```
+
 ## Primeros pasos
+
+La beta 0.15.8 incluye `verify accept`. La [guía de primera verificación ETL](docs/first-acceptance-0.15.8.md)
+genera un CSV de ejemplo, su vínculo de referencia y tres escenarios de CI.
+La CLI devuelve 0 al aceptar, 1 al detectar una diferencia y 3 cuando falta
+evidencia.
 
 ### Leer un archivo y elegir el motor
 
@@ -411,6 +502,27 @@ python -m equiframe dataset inspect ventas.parquet
 
 La [guía de lectura y conversión](https://github.com/htroya/equiframe/blob/v0.15.8/docs/lectura-conversion.md) explica las opciones
 para Excel, XML, JSON anidado, texto y GeoJSON, junto con los tipos conservados.
+
+### Migrar tus propios datos entre motores
+
+EquiFrame admite las seis direcciones entre Pandas, Polars y DuckDB. Por
+ejemplo, carga tus ventas en Polars y convierte ese objeto nativo a DuckDB.
+
+```python
+import equiframe as ef
+
+with ef.load_dataset("ventas.parquet", target="polars") as origen:
+    with ef.convert_dataset(origen, target="duckdb") as resultado:
+        print(resultado.frame.limit(5).df())
+```
+
+Para automatizar el ETL, declara los motores, el contrato y un plan relacional
+con operaciones admitidas. `ef.migrate` y `equiframe migration run` ejecutan
+el plan, comparan las salidas y las contrastan con una referencia independiente.
+La conversión y el ETL nativo usan el contrato de tus datos. El detector
+preentrenado tiene un perfil específico para SERCOP.
+[ETL nativo](https://github.com/htroya/equiframe/blob/v0.15.8/docs/migration-ir.md) ·
+[Ejemplos](https://github.com/htroya/equiframe/blob/v0.15.8/docs/journeys.md)
 
 ### Comparar resultados de dos motores
 
@@ -486,6 +598,15 @@ nativa del plan admitido.
 
 Las reglas y los detectores de anomalías tienen resultados separados.
 Isolation Forest requiere ajuste y calibración adecuados a los datos.
+La [evaluación autónoma de detección](https://github.com/htroya/equiframe/blob/aca391da416a2027762d7f5d91d6408f432eb9a7/docs/detection-benchmark.md)
+presenta mediciones de detección, falsas alarmas y costo con casos generados,
+junto con sus errores omitidos y límites de aplicación.
+El [cuaderno ejecutado de Isolation Forest](docs/notebooks/03_isolation_forest.ipynb)
+muestra entrenamiento, calibración, falsas alarmas y omisiones. El
+[recibo de evaluación de 0.14.0](validation/library_detection/results/public-spending-0140/manifest.json)
+y la [evaluación temporal de 0.15.0](validation/library_detection/results/temporal-0150/README.md)
+identifican el wheel de cada estudio. Las [mediciones de inferencia](docs/performance.md#repetition-with-the-0151-wheel)
+corresponden al escenario sintético de 200 árboles.
 La [revisión con R](https://github.com/htroya/equiframe/blob/v0.15.8/docs/r_review.md) puede completar la decisión mediante
 `finalize_with_r` o `finalize_execution_with_r`, manteniendo visibles las alertas
 y los componentes que no pudieron evaluarse.
@@ -498,8 +619,8 @@ Los planes admitidos, políticas y límites se describen en
 - [Manual de la biblioteca](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) e [inicio en español](https://github.com/htroya/equiframe/blob/v0.15.8/docs/inicio.md).
 - [Referencia de la API y CLI](https://github.com/htroya/equiframe/blob/v0.15.8/docs/api.md).
 - [Ejemplos de uso completos](https://github.com/htroya/equiframe/blob/v0.15.8/docs/journeys.md).
-- [Compatibilidad](https://github.com/htroya/equiframe/blob/v0.15.8/docs/compatibility.md) y [cambios entre versiones](https://github.com/htroya/equiframe/blob/main/CHANGELOG.md).
-- [Seguridad](https://github.com/htroya/equiframe/blob/main/SECURITY.md) y [licencias de terceros](https://github.com/htroya/equiframe/blob/main/THIRD_PARTY_NOTICES.md).
+- [Compatibilidad](https://github.com/htroya/equiframe/blob/v0.15.8/docs/compatibility.md) y [cambios entre versiones](https://github.com/htroya/equiframe/blob/v0.15.8/CHANGELOG.md).
+- [Seguridad](https://github.com/htroya/equiframe/blob/main/SECURITY.md) y [licencias de terceros](https://github.com/htroya/equiframe/blob/v0.15.8/THIRD_PARTY_NOTICES.md).
 - [Portal del proyecto y seguimiento técnico](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md).
 
 ## Origen del proyecto
@@ -530,4 +651,4 @@ y revisión se mantienen en el repositorio.
 El código propio de EquiFrame y EquiFrame Benchmark se distribuye bajo
 [MIT](https://github.com/htroya/equiframe/blob/main/LICENSE). Los componentes de terceros conservan sus licencias:
 los esquemas CycloneDX incluidos mantienen Apache-2.0.
-Consulta los [avisos de terceros](https://github.com/htroya/equiframe/blob/main/THIRD_PARTY_NOTICES.md) y el [alcance de la licencia](https://github.com/htroya/equiframe/blob/v0.15.8/docs/licensing.md).
+Consulta los [avisos de terceros](https://github.com/htroya/equiframe/blob/v0.15.8/THIRD_PARTY_NOTICES.md) y el [alcance de la licencia](https://github.com/htroya/equiframe/blob/v0.15.8/docs/licensing.md).
