@@ -167,19 +167,31 @@ def _run_comparison(pareja: str, familia: str, muestra: int, snapshot: str) -> d
                 comparison=result,
                 options=r_opts,
             )
-            if r_res.complete:
+            if not r_res.complete and r_res.reason == "rscript_unavailable":
+                comp_r_review = {
+                    "estado":    "NO_DISPONIBLE",
+                    "razon":     "Rscript no está instalado en la VM.",
+                    "r_version": None,
+                    "disponible": False,
+                }
+            elif r_res.complete:
                 r_review_estado = "EQUIVALENTE" if r_res.state == "equivalent" else "DIVERGENCIA"
+                comp_r_review = {
+                    "estado":          r_review_estado,
+                    "razon":           r_res.reason,
+                    "r_version":       r_res.r_version,
+                    "filas_coinciden": r_res.matched_rows,
+                    "filas_no_coinciden": r_res.unmatched_rows,
+                    "violaciones_contrato": r_res.contract_violations,
+                    "disponible":      True,
+                }
             else:
-                r_review_estado = "INCOMPLETO"
-            comp_r_review = {
-                "estado":          r_review_estado,
-                "razon":           r_res.reason,
-                "r_version":       r_res.r_version,
-                "filas_coinciden": r_res.matched_rows,
-                "filas_no_coinciden": r_res.unmatched_rows,
-                "violaciones_contrato": r_res.contract_violations,
-                "disponible":      True,
-            }
+                comp_r_review = {
+                    "estado":    "INCOMPLETO",
+                    "razon":     r_res.reason,
+                    "r_version": r_res.r_version,
+                    "disponible": True,
+                }
         except Exception as exc:
             razon = "rscript_unavailable"
             if hasattr(exc, "args") and exc.args:
