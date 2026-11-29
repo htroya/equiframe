@@ -74,9 +74,11 @@ def test_identified_artifacts_still_cannot_publish(tmp_path: Path) -> None:
     report = MODULE["check_candidate"](tmp_path, COMMIT)
     assert report["artifacts_verified"] is True
     assert report["publication_ready"] is False and report["published"] is False
-    assert len(report["pending_decisions"]) >= 6
-    policy = Path(MODULE["POLICY"])
-    assert report["policy"]["sha256"] == hashlib.sha256(policy.read_bytes()).hexdigest()
+    policy_bytes = Path(MODULE["POLICY"]).read_bytes()
+    policy = json.loads(policy_bytes)
+    historical_policy = policy.get("legacy_policy", policy)
+    assert report["pending_decisions"] == historical_policy["pending_decisions"]
+    assert report["policy"]["sha256"] == hashlib.sha256(policy_bytes).hexdigest()
 
 
 @pytest.mark.parametrize("value", ["", "1" * 39, "A" * 40, "../candidate", "1" * 41])
