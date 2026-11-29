@@ -1,0 +1,472 @@
+{
+  "scope": "Complementary reserved-partition experiment on two five-procedure families",
+  "source_sha256": {
+    "releases_2025.csv": "ac2befc303dbbe1aaeeecc8739f657878e05cb06a8cf12d6560356a30bc81d24",
+    "awards_2025.csv": "63cdb63bc413c419a3bf33cce3d6755e5566440e959c56ec77f18d43c3d6e91d",
+    "suppliers_2025.csv": "2336cace782681072eba25ebf2350f62a41f435c457bfc74de16d9487ae6055d"
+  },
+  "manifest_sha256": "712022f8470428f25fa12b307e301ad6ef6fb0f9c59634ab8b90569380ac279c",
+  "software": {
+    "version": "0.15.8",
+    "wheel_sha256": "5fefa27b8f6ba00d56d54881fab88ab2f254fd7261e0a74331d24642fc1806c1",
+    "files_checked": 453
+  },
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "polars": "1.44.2",
+    "duckdb": "1.5.6",
+    "pyarrow": "25.0.1"
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "script_sha256": "766c7f131cc1444e93a445857851a1aa85dfecec132591e112e2f07b4c63a458",
+  "census": {
+    "training": 23726,
+    "calibration": 4703,
+    "test": 4949
+  },
+  "selection": {
+    "training": [
+      {
+        "group": 539,
+        "fragment_sha256": "9cf55d4c09f2c2d7aacf77076230ffd7052a993928b3e0eaf6f345cf594956d8"
+      },
+      {
+        "group": 239,
+        "fragment_sha256": "3992fec86f8549ecefca3ea040abf325efcc1332b6449e6a5447f780e0fe7c34"
+      },
+      {
+        "group": 492,
+        "fragment_sha256": "de3b9754a05c3eb82a409885b8f70aec723c87f4cf77109605143be5c0ec4cb4"
+      },
+      {
+        "group": 586,
+        "fragment_sha256": "7e8ee426d747e3040ab84edfb3befaa02d2590d3751ebd1dec061f620b810abc"
+      },
+      {
+        "group": 53,
+        "fragment_sha256": "5125cafa8ec50141bd1ba1f1886e5b8b6d1b09911627c6edaf943a68e7b37144"
+      },
+      {
+        "group": 168,
+        "fragment_sha256": "848e02ed65461f36dc748f5cfe7f71807d8c7de30e9e07a53c74f6a791878102"
+      },
+      {
+        "group": 182,
+        "fragment_sha256": "e6a6cdee280bfcfdec9ebb3f477f1846ef69e8c37bab7e04300a1b10a0e30e37"
+      },
+      {
+        "group": 242,
+        "fragment_sha256": "1f0178f2371a3137b0861ac8621a2c44c01b4fa738e50611a39c939e8cf2c289"
+      },
+      {
+        "group": 336,
+        "fragment_sha256": "d2322c16055366495d39a66057178e2f2e1e5c4802447e17b119fcdd124d321d"
+      },
+      {
+        "group": 92,
+        "fragment_sha256": "7f7bfaccd6d7142830c5055ba4cf87ae449bf4832f89b80993e37f88cef4ce81"
+      },
+      {
+        "group": 50,
+        "fragment_sha256": "0337f215032870448fb2d749c6091dd5210bb60076ab2cdb00c84a9ec1118752"
+      },
+      {
+        "group": 499,
+        "fragment_sha256": "9ea4960cf635214500bee561e5e47dbf01ec5f54c3dcc9860d6cdb0bed140487"
+      },
+      {
+        "group": 568,
+        "fragment_sha256": "7c4ad675eedb37ee6ef0044d3ea8d34b2b1f7ea5210e450673306139702abbf7"
+      },
+      {
+        "group": 474,
+        "fragment_sha256": "e6b8008856ca8310bb2fd2e316c896884008eca92eaf696b1c86434aed8664cf"
+      },
+      {
+        "group": 509,
+        "fragment_sha256": "0b5e3afd99185df8ae1f7ac1f6b913bef1b127b67df848219cbcbd03d5254403"
+      },
+      {
+        "group": 444,
+        "fragment_sha256": "4ee8dcadd3c68ba5d341295c20177c15543b9cc9b1aadf3df16b886829226082"
+      },
+      {
+        "group": 415,
+        "fragment_sha256": "c38b012e9961aa100d8f362a2936751b3fc56555376caf03905d817e086ebcf5"
+      },
+      {
+        "group": 375,
+        "fragment_sha256": "5e2fb34569cc2ee5b522d56080bbe3b8dfbe8f7654d1df73714d176ce25e9eaa"
+      },
+      {
+        "group": 600,
+        "fragment_sha256": "e0673da00fb72f13383a13e93a45d72f80caac35a35a45a9ff000fe61a3b24df"
+      },
+      {
+        "group": 519,
+        "fragment_sha256": "91967a57849e7e7ac35f7366e94611c5da057f6fdac4f772231beeed397e3bd0"
+      },
+      {
+        "group": 642,
+        "fragment_sha256": "cccd217949ba41da679c9c041d53ef7c90f285e3db6a795ec2f613483d52cb8d"
+      },
+      {
+        "group": 565,
+        "fragment_sha256": "defadaafd042562cccb6f2510a6ed4f1be3005b6ec7cde2f32834852c602845f"
+      },
+      {
+        "group": 521,
+        "fragment_sha256": "56ba6a629c80fdd5ae9182aa974af8c4270d461c33a4ca88710d7e901048813a"
+      },
+      {
+        "group": 287,
+        "fragment_sha256": "8ca2fea36af8dbeb8f935274ce1c64d034161b1c32f90220f13ef42ef8001a94"
+      },
+      {
+        "group": 369,
+        "fragment_sha256": "bca6b684f3a137f69f42a18f56a06141bbe78bb9263c9c27275311d3ce1efeb4"
+      },
+      {
+        "group": 20,
+        "fragment_sha256": "311744859d1ddb13d123bfb300777f7d21c0b1762f401a315d50ffe65d4f0741"
+      },
+      {
+        "group": 263,
+        "fragment_sha256": "e4aad6c917deaca5ba5d098ab197ef129da627260e52ed75d62dd8c50f4eba37"
+      },
+      {
+        "group": 623,
+        "fragment_sha256": "3eaec0c23581d41a00723ad35346bb04a13443cf6a4e1bc20ce71926bd71dcb2"
+      },
+      {
+        "group": 257,
+        "fragment_sha256": "f00594c558bff54b6116dd8dedcb7c3b765710f1af7785d50dd8795d5922f758"
+      },
+      {
+        "group": 454,
+        "fragment_sha256": "aa273b8380ee4f3256235966aa95cb321b87b326c94a668c66217234fb3e463d"
+      },
+      {
+        "group": 578,
+        "fragment_sha256": "af8920aaa22a85d0e0887cf1fd641fb0433fa6a5c02f14c82b3ff56f963bc7f1"
+      },
+      {
+        "group": 269,
+        "fragment_sha256": "70e700c6e0b10d4d7398a2572e2c52c5a3679f6d18900304bb199187211d0da0"
+      }
+    ],
+    "calibration": [
+      {
+        "group": 42,
+        "fragment_sha256": "958deaad74c859cd79ebab2fa4fd0ab680947733de17a8bcff99a74fd495db83"
+      },
+      {
+        "group": 81,
+        "fragment_sha256": "7d4629b51e82533588c61dbb835319dd550701f06b0076610384de77a90fc9d6"
+      },
+      {
+        "group": 131,
+        "fragment_sha256": "1964136563ebb3e18170fe2a08f42884276926375a28c84761a4b8436a9835e6"
+      },
+      {
+        "group": 130,
+        "fragment_sha256": "e0a6cd56a7b8e830f3067d3bfd899ecf32847fe0605923d9a1096e6808a0af78"
+      },
+      {
+        "group": 48,
+        "fragment_sha256": "5477276fcce9e605ce7ac67e8525669da16a99f3ed160ac55fd61bf898aad440"
+      },
+      {
+        "group": 117,
+        "fragment_sha256": "44f9272fe925cbaaedb7adabfee8d7c0fdbb2c39a8bff06d6c497a3a55da7128"
+      },
+      {
+        "group": 5,
+        "fragment_sha256": "d4078ddf7ca953389a5d0acc8e5361adb108f4048a874a0da2713cf66b48ba86"
+      },
+      {
+        "group": 95,
+        "fragment_sha256": "2ea479cd22daff355354e255d24c4870d0a2fc56dbaaa5b8dea10938fbd39cf4"
+      },
+      {
+        "group": 103,
+        "fragment_sha256": "dc4c55df4d9f51b51ff91b284d5db527fc8889ffd2e992f0a4253d10864d626f"
+      },
+      {
+        "group": 111,
+        "fragment_sha256": "6089330f41039907d6dd66054c7b6a4568fe1050a96f63371d0995f6909e8a5e"
+      },
+      {
+        "group": 52,
+        "fragment_sha256": "73bd41dc97f90f59dca84984471682a73c3fb3221221cde584b1d9808c40f5ca"
+      },
+      {
+        "group": 62,
+        "fragment_sha256": "593afd098fbfb484e1834665aeea37fa9c792263741552782b5161dd095f3d40"
+      },
+      {
+        "group": 39,
+        "fragment_sha256": "33a43977b22293f5db2fb3534ca2305de190a263499032b7d620cf9104036a39"
+      },
+      {
+        "group": 63,
+        "fragment_sha256": "07c9fafa9012c2dd67dfa8b5876c0f58e12b96960c8031c8ca4abca4d395653e"
+      },
+      {
+        "group": 34,
+        "fragment_sha256": "1e3c6456afa732baa255a82028428c4a43b9ae53d3e76aa97a5563db9a8c8d80"
+      },
+      {
+        "group": 66,
+        "fragment_sha256": "a3f8de5a6be8fdcd15b39ee71e67d487ff17c5695de25fcb21d8028eeb328370"
+      },
+      {
+        "group": 2,
+        "fragment_sha256": "c9f9b8a5420a9383a85b6d8dcc731566c9c0933a41864260e4cca65475e31a16"
+      },
+      {
+        "group": 3,
+        "fragment_sha256": "a62f4542cc0aea3ba85b56da70c910e3dd87b6da2a7585caaaa0e4f2db9f7e4e"
+      },
+      {
+        "group": 89,
+        "fragment_sha256": "143112684b2607bbb34836d8629fb179989999972d533684c94ab8037f9f5ff8"
+      },
+      {
+        "group": 55,
+        "fragment_sha256": "0b778ec04e053bb647f1123a9e53c97bacad69704b68ec010e6b0d41dd548c0a"
+      },
+      {
+        "group": 32,
+        "fragment_sha256": "a9c2d8024d64f78c98945693d40538a8664c5d106a30d2dc838ddc0d6dc76ad6"
+      },
+      {
+        "group": 96,
+        "fragment_sha256": "78ae060e415db97e29775634377d5f828a885bf33c58ae86911c1b6d8dcedc08"
+      },
+      {
+        "group": 127,
+        "fragment_sha256": "018c6e54c8bac34c537260f17d4bddd821f16694b1dbd0ee205c8a9b3110d999"
+      },
+      {
+        "group": 43,
+        "fragment_sha256": "83cf496373562b87ec1a5f48dd5e8c401ef6f20f5fb2dc138d93ce89f3b349e2"
+      }
+    ],
+    "test": [
+      {
+        "group": 131,
+        "fragment_sha256": "6e466a5c1339f593076afed7c4c6c0f4ac8fd6f7fbe79db537d7a64a9d21f39d"
+      },
+      {
+        "group": 49,
+        "fragment_sha256": "f3724da01e23cf9b9241d6140d8e39d4c99271d6df9d8540aa95e76955e7feed"
+      },
+      {
+        "group": 102,
+        "fragment_sha256": "1effcf2cbe9d13a15e32a97db61d1ee43a6ef32fcf2d2ea1e76fcba9d026681e"
+      },
+      {
+        "group": 118,
+        "fragment_sha256": "3b038c0ca9b6be167ba45825c6f9d252d34b5166fc9b35f8936085917bc24ae8"
+      },
+      {
+        "group": 4,
+        "fragment_sha256": "49e79842e77a0b96893b5d51ee2d859efaeb1a097c996455c9f450f1b6709e93"
+      },
+      {
+        "group": 27,
+        "fragment_sha256": "4f4c9984b5d5f5e6a9ab40a8e9256e2df41a3e005dafb53c414242e5615599f3"
+      },
+      {
+        "group": 63,
+        "fragment_sha256": "0654ddb74047d201043a293a694bfeeb9f2bc5d8392f807d0656d1bcaadaf999"
+      },
+      {
+        "group": 7,
+        "fragment_sha256": "42b4f5c1be8e00662df80a14218675a637c5dc9f41d0840b83733db95dff9d8b"
+      },
+      {
+        "group": 95,
+        "fragment_sha256": "c91c997689efb5c46343d05afa39d941835770147bfb010f74bba3ac18bc7412"
+      },
+      {
+        "group": 23,
+        "fragment_sha256": "1cc78d6eaa7410e1b2d39e43b68db722a393351dbab41b948ba4d0266b0a78fb"
+      },
+      {
+        "group": 143,
+        "fragment_sha256": "cb7fe9d63eafc5bb8a9b6a2f39434177ef86f75395bdc83ed9eb886d1dd7715c"
+      },
+      {
+        "group": 35,
+        "fragment_sha256": "fac6b43b9512e72893480453836be5acf554f6154dc192c759dd4f37474dd8b1"
+      },
+      {
+        "group": 40,
+        "fragment_sha256": "4e645a1fda2982864ba237c0d950787f8d676163ddfcad90945301c1cbc49d0c"
+      },
+      {
+        "group": 106,
+        "fragment_sha256": "1700f46de6c38c2550cd49f01b69ae184a78f8722820e7691b9144165ce6df73"
+      },
+      {
+        "group": 94,
+        "fragment_sha256": "a1bcbac2e797656d255510723cadc221b392057f5987355c2dbe700f3891d80b"
+      },
+      {
+        "group": 147,
+        "fragment_sha256": "9567d6e87eb542537d187fcad5a1a40c38ac3c2b7ee4d85aaa4fa63c586c9d6c"
+      },
+      {
+        "group": 114,
+        "fragment_sha256": "6a71d2589a57d050a25bcea736cc01c0112de9f38f76c6a59f9e1f57eed86329"
+      },
+      {
+        "group": 97,
+        "fragment_sha256": "b2d91f30732882ba25fa7d555aa0361bcea7055dd1d9b0eeb56e68c19bc3e41a"
+      },
+      {
+        "group": 64,
+        "fragment_sha256": "bcf4c4365a84e1beeb0d5d557db8a8350ace3a18db41a84c7bc522d0f15d46a0"
+      },
+      {
+        "group": 101,
+        "fragment_sha256": "e8a410ee15e20c5a104da6bb3307df4d74ad8383b07c99c363dd147838d0aeba"
+      },
+      {
+        "group": 3,
+        "fragment_sha256": "b505f9b529b455f94ff3589fb085ff89312f7527a1656cf107d21073dff8f0d4"
+      },
+      {
+        "group": 110,
+        "fragment_sha256": "adc565a69f1211db0dee1234078dbdce25b8c64873061779417e498166a3c0e8"
+      },
+      {
+        "group": 105,
+        "fragment_sha256": "f88009622f9fd7abf26fd36facd2a70ce3ad8ce03517f841978a809810f23288"
+      },
+      {
+        "group": 30,
+        "fragment_sha256": "60926e09bfa9a021b7e2a995d05bd8c9830010a8c8280e5f9f61198d67ec0d96"
+      }
+    ]
+  },
+  "faults": {
+    "nulls_types": [
+      "omit_award",
+      "null_amount",
+      "extra_cent"
+    ],
+    "joins": [
+      "omit_supplier",
+      "duplicate_supplier",
+      "wrong_supplier"
+    ]
+  },
+  "rules": "Preserve row counts and, for nulls_types, the count of absent amounts.",
+  "reference": "Typed row multiset. Independent Python join on the compound source key.",
+  "profile": {
+    "nulls_types": {
+      "schema_version": "1.0",
+      "feature_version": "1.0",
+      "family": "nulls_types",
+      "features": [
+        {
+          "name": "rows",
+          "metric": "log_filas",
+          "table": "result",
+          "columns": [],
+          "denominator_table": null,
+          "right_table": null,
+          "right_columns": [],
+          "null_matches": null,
+          "target": null
+        },
+        {
+          "name": "missing_amount",
+          "metric": "tasa_nulos",
+          "table": "result",
+          "columns": [
+            "amount"
+          ],
+          "denominator_table": null,
+          "right_table": null,
+          "right_columns": [],
+          "null_matches": null,
+          "target": null
+        }
+      ]
+    },
+    "joins": {
+      "schema_version": "1.0",
+      "feature_version": "1.0",
+      "family": "joins",
+      "features": [
+        {
+          "name": "rows",
+          "metric": "log_filas",
+          "table": "result",
+          "columns": [],
+          "denominator_table": null,
+          "right_table": null,
+          "right_columns": [],
+          "null_matches": null,
+          "target": null
+        },
+        {
+          "name": "missing_amount",
+          "metric": "tasa_nulos",
+          "table": "result",
+          "columns": [
+            "amount"
+          ],
+          "denominator_table": null,
+          "right_table": null,
+          "right_columns": [],
+          "null_matches": null,
+          "target": null
+        },
+        {
+          "name": "output_input",
+          "metric": "razon_salida_entrada",
+          "table": "result",
+          "columns": [],
+          "denominator_table": "facts",
+          "right_table": null,
+          "right_columns": [],
+          "null_matches": null,
+          "target": null
+        },
+        {
+          "name": "unmatched",
+          "metric": "claves_sin_pareja",
+          "table": "facts",
+          "columns": [
+            "ocid",
+            "release_id",
+            "award_id"
+          ],
+          "denominator_table": null,
+          "right_table": "suppliers",
+          "right_columns": [
+            "ocid",
+            "release_id",
+            "award_id"
+          ],
+          "null_matches": "never",
+          "target": null
+        }
+      ]
+    }
+  },
+  "fit": {
+    "seed": 20261117,
+    "trees": 200,
+    "max_samples": 256,
+    "alpha": "0.05"
+  },
+  "timing_and_reviews": "No comparative timing inference or human review in this experiment."
+}

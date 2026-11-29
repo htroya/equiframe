@@ -1,5 +1,10 @@
 # Standalone library detection benchmark
 
+The [reserved SERCOP experiment](../../docs/sercop-reserved-evaluation.md)
+reports the complementary missingness/type and joins evaluation with the
+published EquiFrame 0.15.8 wheel. It includes its frozen protocol and
+verified counts.
+
 This benchmark measures the **installed public EquiFrame 0.14.0** implementation
 on generated tabular transformations. It requires no research corpus, human
 review, DW, portal, API key or service. Its scope is a controlled library

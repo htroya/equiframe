@@ -1,0 +1,338 @@
+{
+  "protocol_sha256": "f1863cf394bea1227e801cc7bf62e519fe387c84553bf25f18290ea13097f5a6",
+  "case_report_sha256": "9cd70db009652ff3b0c36c439f2f6f3634da5bfee116c98c910e8f753c0fae48",
+  "results": {
+    "nulls_types": {
+      "normal_distinct": {
+        "training": 1,
+        "calibration": 1
+      },
+      "native_executions": 344,
+      "held_out_cases": 96,
+      "pairwise_checks": 288,
+      "summary": {
+        "r": {
+          "tp": 48,
+          "fp": 0,
+          "tn": 24,
+          "fn": 24,
+          "unavailable": 0,
+          "coverage": 1
+        },
+        "m": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 96,
+          "coverage": 0
+        },
+        "b": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 96,
+          "coverage": 0
+        },
+        "h": {
+          "tp": 48,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 48,
+          "coverage": 0.5
+        }
+      },
+      "matched_evaluable_cases": 0,
+      "by_fault": {
+        "normal": {
+          "r": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 24,
+            "fn": 0,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          }
+        },
+        "omit_award": {
+          "r": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          }
+        },
+        "null_amount": {
+          "r": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          }
+        },
+        "extra_cent": {
+          "r": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 24,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          }
+        }
+      }
+    },
+    "joins": {
+      "normal_distinct": {
+        "training": 1,
+        "calibration": 1
+      },
+      "native_executions": 344,
+      "held_out_cases": 96,
+      "pairwise_checks": 288,
+      "summary": {
+        "r": {
+          "tp": 24,
+          "fp": 0,
+          "tn": 24,
+          "fn": 48,
+          "unavailable": 0,
+          "coverage": 1
+        },
+        "m": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 96,
+          "coverage": 0
+        },
+        "b": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 96,
+          "coverage": 0
+        },
+        "h": {
+          "tp": 24,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "unavailable": 72,
+          "coverage": 0.25
+        }
+      },
+      "matched_evaluable_cases": 0,
+      "by_fault": {
+        "normal": {
+          "r": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 24,
+            "fn": 0,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          }
+        },
+        "omit_supplier": {
+          "r": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 24,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          }
+        },
+        "duplicate_supplier": {
+          "r": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 24,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 0
+          }
+        },
+        "wrong_supplier": {
+          "r": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 24,
+            "unavailable": 0
+          },
+          "m": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "b": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          },
+          "h": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unavailable": 24
+          }
+        }
+      }
+    }
+  }
+}
