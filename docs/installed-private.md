@@ -13,6 +13,10 @@ the version. Project-owned code is MIT; third-party notices retain their terms.
 Registry ownership, upload and clean installation have their own gates; consult
 the verified release status rather than installing an unrelated homonym.
 
+For a local **0.16.0** candidate trial, replace the version pins below with
+`0.16.0` and use a verified private wheelhouse with both matching distributions
+and their resolved dependencies.
+
 ## Normal pip resolution from a private wheelhouse
 
 Obtain the identified wheelhouse for your Python/platform and verify its closed

@@ -11,6 +11,10 @@ The first-use builder produces a separate hash lock for the selected minor.
 Metadata admission is not a claim of support for every platform. See
 [compatibility](compatibility.md).
 
+To try the locally built **0.16.0** candidate, use the wheel and SHA-256 from
+its candidate receipt in the steps below. Use the dependency closure built
+for that same artifact.
+
 ## 1. Install the artifact you were given
 
 The commands below demonstrate the optional [offline wheelhouse](installed-private.md)

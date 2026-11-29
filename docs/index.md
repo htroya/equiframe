@@ -58,6 +58,9 @@ Consulta [fuentes](universal-sources.md), [ventanas](migration-ir.md) y
 
 ## Release status
 
+The **0.16.0** candidate documents [hybrid ETL assessment](hybrid-assessment.md).
+Its local artifacts follow the [candidate verification process](releasing.md).
+
 **0.15.8** is the latest public Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
 
 **0.14.0 is published as public Beta**, together with the exactly paired
