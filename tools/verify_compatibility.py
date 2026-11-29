@@ -61,6 +61,10 @@ EXACT_RESOURCE_FILES = frozenset(
             "equiframe/examples/integrations/eda_generic.py",
         ),
         (
+            "examples/integrations/accept_in_ci.py",
+            "equiframe/examples/integrations/accept_in_ci.py",
+        ),
+        (
             "examples/integrations/outcome_gates.py",
             "equiframe/examples/integrations/outcome_gates.py",
         ),

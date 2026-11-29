@@ -438,6 +438,10 @@ def test_first_use_lock_rejects_unsupported_python_instead_of_reusing_312():
             "equiframe/schemas/grouped-difference-1.0.schema.json",
         ),
         (
+            "examples/integrations/accept_in_ci.py",
+            "equiframe/examples/integrations/accept_in_ci.py",
+        ),
+        (
             "examples/integrations/verify_accept.py",
             "equiframe/examples/integrations/verify_accept.py",
         ),
