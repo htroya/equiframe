@@ -1,4 +1,4 @@
-## Unreleased — experimental grouped profile 1.2
+## 0.16.0 - Hybrid ETL assessment and grouped profile 1.2
 
 - Add `verify assess` and `verify assess-execution` for declared ETL, combining
   contract rules, the pretrained batch-volume Isolation Forest and independent
@@ -9,7 +9,7 @@
 
 - Add opt-in exact-rational mean and population variance of eligible group relative changes; preserve 1.0/1.1 defaults and old payloads.
 - Validate nested detector models once at public inference boundaries and reuse the canonical fit serialization for both fingerprints.
-- Review schema and stable-model enum expansions explicitly. No new index release is claimed.
+- Review schema and stable-model enum expansions explicitly.
 - Publish separate public-spending measurements, severity controls, tree paths and costs, including negative findings.
 - Simplify both public tutorials to an unversioned PyPI installation, explain their purpose in plain Spanish, and retain fully executed Linux notebook outputs.
 
