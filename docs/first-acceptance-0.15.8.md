@@ -93,6 +93,12 @@ Prueba en tu CI un lote aprobado, otro divergente, un informe ausente o
 truncado y un informe de otra ejecución. Para SERCOP, incluye el caso de
 `contract.publishable: true` con decisión integral pendiente.
 
+La [validación operativa](operational-validation.md#captured-etl-acceptance-on-equiframe-0158)
+documenta el caso con recibos nativos capturados, el cotejo de informes y la
+recuperación tras interrumpir una carga transaccional. La demostración de esta
+guía genera el esperado y las salidas y permite observar las decisiones de
+aceptación antes de incorporar los recibos de un proceso propio.
+
 ## Adaptarlo a tu carga
 
 - Declara las claves, tipos, reglas y precisión que necesita tu ETL.
