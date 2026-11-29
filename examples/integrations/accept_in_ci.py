@@ -5,7 +5,12 @@ import json
 import subprocess
 import sys
 
-COMMANDS = {"verify": ("verify", "accept"), "sercop": ("sercop", "accept-execution")}
+COMMANDS = {
+    "assess": ("verify", "assess"),
+    "assess-execution": ("verify", "assess-execution"),
+    "verify": ("verify", "accept"),
+    "sercop": ("sercop", "accept-execution"),
+}
 
 
 def approved(exit_code: int, report: str) -> bool:

@@ -388,6 +388,38 @@ def verification_accept(
     )
 
 
+@verify_app.command("assess")
+def verification_assess(
+    request: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    require_execution: bool = typer.Option(False, "--require-execution"),
+    rscript: str = typer.Option("auto", help="Use bundled or system R, or specify Rscript."),
+) -> None:
+    """Apply contract rules, a pretrained volume forest and an independent R comparison."""
+    _verification_command(
+        request,
+        output,
+        reference_binding,
+        require_expected=True,
+        strict_acceptance=True,
+        require_execution=require_execution,
+        batch_rscript=rscript,
+    )
+
+
+@verify_app.command("assess-execution")
+def verification_assess_execution(
+    receipt: Path,
+    expected: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    rscript: str = typer.Option("auto", help="Use bundled or system R, or specify Rscript."),
+) -> None:
+    """Assess a completed run.json against its independently bound Arrow IPC reference."""
+    _assess_execution(receipt, expected, reference_binding, output, rscript, sercop=False)
+
+
 @sercop_app.command("model")
 def sercop_model() -> None:
     """Validate the bundled model and print its scope and threshold."""
@@ -450,6 +482,18 @@ def sercop_accept_execution(
     ),
 ) -> None:
     """Review an EquiFrame run.json and an independent Arrow IPC reference."""
+    _assess_execution(receipt, expected, reference_binding, output, rscript, sercop=True)
+
+
+def _assess_execution(
+    receipt: Path,
+    expected: Path,
+    reference_binding: Path,
+    output: Path,
+    rscript: str,
+    *,
+    sercop: bool,
+) -> None:
     try:
         execution = load_json(ExecutionResult, receipt)
         if execution.state != "completed" or execution.output is None:
@@ -486,7 +530,8 @@ def sercop_accept_execution(
         require_expected=True,
         strict_acceptance=True,
         require_execution=True,
-        sercop_rscript=rscript,
+        sercop_rscript=rscript if sercop else None,
+        batch_rscript=None if sercop else rscript,
     )
 
 
@@ -499,6 +544,7 @@ def _verification_command(
     strict_acceptance: bool = False,
     require_execution: bool = False,
     sercop_rscript: str | None = None,
+    batch_rscript: str | None = None,
 ) -> None:
     try:
         document = load_json(VerificationRequest, request) if isinstance(request, Path) else request
@@ -552,7 +598,8 @@ def _verification_command(
             require_expected=(
                 require_expected or document.require_expected or reference_binding is not None
             ),
-            require_rules=document.require_rules,
+            require_rules=document.require_rules
+            or (batch_rscript is not None and bool(document.contract.rules)),
             snapshots=snapshots,
             plan_sha256=document.plan_sha256,
             policy=document.policy,
@@ -564,6 +611,12 @@ def _verification_command(
             from equiframe._sercop import assess_capture
 
             code, report = assess_capture(result, output, sercop_rscript)
+            typer.echo(json.dumps(report, sort_keys=True))
+            raise typer.Exit(code=code)
+        if batch_rscript is not None:
+            from equiframe._batch_assessment import assess_batch
+
+            code, report = assess_batch(result, output, batch_rscript)
             typer.echo(json.dumps(report, sort_keys=True))
             raise typer.Exit(code=code)
     except typer.Exit:

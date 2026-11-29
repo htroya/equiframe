@@ -529,7 +529,7 @@ def _review_with_r(
                     str(directory),
                 ]
                 if runtime is not None:
-                    runtime.patch_environment(environment)
+                    runtime.patch_environment(environment, directory)
                     command = runtime.command(script, directory)
                 process = subprocess.Popen(
                     command,

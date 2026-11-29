@@ -4,6 +4,8 @@
 
 [Pretrained SERCOP model and ETL review with R](sercop-pretrained.md)
 
+[Evaluación híbrida general de ETL con reglas, Isolation Forest y R](hybrid-assessment.md)
+
 [Isolation Forest notebook](notebooks/03_isolation_forest.ipynb) shows training,
 calibration, detection, false alarms and missed faults on labeled synthetic lots.
 

@@ -447,7 +447,7 @@
       "additionalProperties": false,
       "properties": {
         "equiframe": {
-          "default": "0.15.8",
+          "default": "0.16.0",
           "enum": [
             "0.7.0",
             "0.8.0",
@@ -497,7 +497,8 @@
             "0.15.5",
             "0.15.6",
             "0.15.7",
-            "0.15.8"
+            "0.15.8",
+            "0.16.0"
           ],
           "title": "Equiframe",
           "type": "string"

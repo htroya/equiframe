@@ -28,6 +28,9 @@ offline when the model and exact comparison disagree. [SERCOP guide](docs/sercop
 Use `equiframe sercop accept-execution` to check a completed `run.json` with
 an independent Arrow reference and its binding.
 
+[Hybrid ETL assessment](docs/hybrid-assessment.md) documents the 0.16.0 candidate's
+contract, pretrained volume forest and independent R comparison.
+
 **EquiFrame** checks whether tabular data and supported transformations preserve
 their meaning when moving between **Pandas, Polars and DuckDB**. It reads files,
 creates native dataframe objects, converts between engines and reports semantic

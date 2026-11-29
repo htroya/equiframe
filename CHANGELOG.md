@@ -1,6 +1,10 @@
 ## Unreleased — experimental grouped profile 1.2
 
+- Add `verify assess` and `verify assess-execution` for declared ETL, combining
+  contract rules, the pretrained batch-volume Isolation Forest and independent
+  verification in R. Require complete evidence for the CI publication gate.
 - Add `verify run --require-expected` to enforce an expected-artifact comparison in automated acceptance.
+- Use the per-review directory as the bundled Windows R process's user directory.
 - Apply the maintainer's manual TestPyPI and PyPI publication policy.
 
 - Add opt-in exact-rational mean and population variance of eligible group relative changes; preserve 1.0/1.1 defaults and old payloads.

@@ -1,6 +1,7 @@
 """Exercise the installed SERCOP command with controlled captured outputs."""
 
 import json
+import os
 import shutil
 from hashlib import sha256
 from pathlib import Path
@@ -11,7 +12,7 @@ from typer.testing import CliRunner
 
 import equiframe as ef
 from equiframe import _sercop
-from equiframe._bundled_r import _platform
+from equiframe._bundled_r import BundledR, _platform
 from equiframe._sercop import bundled_model
 from equiframe.cli import app
 from equiframe.evidence import canonical_bytes, describe_file, publish_json
@@ -268,6 +269,67 @@ def test_accept_execution_requires_bound_artifacts(tmp_path, monkeypatch, change
         assert report["constraint_failures"] == []
         (saved,) = output.glob("*-sercop/report.json")
         assert json.loads(saved.read_bytes()) == report
+
+
+@pytest.mark.parametrize(
+    "fault,command,missing_r,exit_code,r_state",
+    [
+        ("", "assess", False, 0, "equivalent"),
+        ("one_cent", "assess-execution", False, 1, "different"),
+        ("", "assess-execution", True, 3, "not_evaluable"),
+    ],
+)
+def test_general_assessment_applies_all_components(
+    tmp_path, fault, command, missing_r, exit_code, r_state
+):
+    if not missing_r:
+        try:
+            _platform()
+        except ef.CapabilityError:
+            pytest.skip("no bundled R distribution for this platform")
+    doc = request(tmp_path, fault)
+    (receipt,) = (tmp_path / "execution").rglob("run.json")
+    arguments = (
+        [str(doc), "--require-execution"]
+        if command == "assess"
+        else [str(receipt), str(tmp_path / "reference.arrow")]
+    )
+    output = tmp_path / "assess"
+    run = CliRunner().invoke(
+        app,
+        [
+            "verify",
+            command,
+            *arguments,
+            "--reference-binding",
+            str(tmp_path / "binding.json"),
+            "--output",
+            str(output),
+            *(["--rscript", str(tmp_path / "missing-Rscript")] if missing_r else []),
+        ],
+    )
+    assert run.exit_code == exit_code, (run.output, run.exception)
+    report = json.loads(run.stdout)
+    assert report["publishable"] is (exit_code == 0)
+    assert report["complete"] is (not missing_r)
+    case = report["cases"]["candidate"]
+    assert case["isolation_forest"]["state"] in {"alert", "no_alert"}
+    assert case["r_review"]["state"] == r_state
+    (saved,) = output.glob("*-assessment/report.json")
+    assert json.loads(saved.read_bytes()) == report
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows R defaults to the Documents folder")
+def test_bundled_windows_r_uses_review_directory_as_r_user(tmp_path, monkeypatch):
+    personal = str(tmp_path / "personal")
+    monkeypatch.setenv("R_USER", personal)
+    environment = dict(os.environ)
+    runtime = BundledR(prefix=tmp_path / "runtime", manifest_sha256="0" * 64)
+
+    runtime.patch_environment(environment, tmp_path)
+
+    assert environment["R_USER"] == str(tmp_path)
+    assert os.environ["R_USER"] == personal
 
 
 @pytest.mark.parametrize(

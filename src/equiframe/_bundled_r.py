@@ -44,13 +44,15 @@ class BundledR:
             str(directory),
         ]
 
-    def patch_environment(self, environment: dict[str, str]) -> None:
+    def patch_environment(self, environment: dict[str, str], directory: Path) -> None:
         for name in tuple(environment):
             if name.startswith(("R_", "LD_", "DYLD_")):
                 del environment[name]
         environment["R_HOME"] = str(self.prefix / "lib/R")
         environment["R_DEFAULT_PACKAGES"] = "NULL"
         if os.name == "nt":
+            # Windows R falls back to the account's Documents folder without R_USER.
+            environment["R_USER"] = str(directory)
             system = Path(environment.get("SystemRoot", r"C:\Windows"))
             paths = (self.prefix / "Library/bin", system / "System32", system)
         else:
