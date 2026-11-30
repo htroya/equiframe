@@ -2,6 +2,7 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -325,25 +326,45 @@ def test_ingestion_fifo_never_waits_for_a_writer(tmp_path):
     os.mkfifo(source, 0o600)
     work = tmp_path / "output"
     child = """
-import json,sys
+import json
+import signal
+import sys
 from pathlib import Path
+
+import pyarrow
+
 import equiframe as ef
-column=ef.ColumnSpec(name='id',logical_type=ef.StringType(),nullable=False,null_policy=ef.NullPolicy(representations=('null',)))
-spec=ef.IngestionSpec(format='csv',fields=(ef.FieldMapping(column=column,path=('id',)),))
+
+column = ef.ColumnSpec(
+    name="id",
+    logical_type=ef.StringType(),
+    nullable=False,
+    null_policy=ef.NullPolicy(representations=("null",)),
+)
+spec = ef.IngestionSpec(
+    format="csv",
+    fields=(ef.FieldMapping(column=column, path=("id",)),),
+)
+signal.alarm(5)
 try:
-    ef.ingest_file(Path(sys.argv[1]),spec=spec,work_dir=Path(sys.argv[2]))
+    ef.ingest_file(Path(sys.argv[1]), spec=spec, work_dir=Path(sys.argv[2]))
 except ef.ArtifactIntegrityError:
-    print(json.dumps({'rejected':True,'sdk':ef.__file__}))
+    pass
 else:
-    raise AssertionError('FIFO input was accepted')
+    raise AssertionError("FIFO input was accepted")
+finally:
+    signal.alarm(0)
+print(json.dumps({"rejected": True, "sdk": ef.__file__}))
 """
+    # Bound startup separately; the child starts the ingestion deadline after importing Arrow.
     result = subprocess.run(
         [sys.executable, "-c", child, str(source), str(work)],
         capture_output=True,
         text=True,
         check=False,
-        timeout=5,
+        timeout=30,
     )
+    assert result.returncode != -signal.SIGALRM, "ingestion exceeded its five-second deadline"
     assert result.returncode == 0, result.stderr
     observed = json.loads(result.stdout)
     assert observed["rejected"] is True
