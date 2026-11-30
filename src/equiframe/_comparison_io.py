@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, BinaryIO
 from uuid import uuid4
 
 from equiframe._regular_io import local_input_path, open_regular_file
-from equiframe.errors import ArtifactIntegrityError, CapabilityError, ResourceLimitError
+from equiframe.errors import (
+    ArtifactIntegrityError,
+    ArtifactIOError,
+    CapabilityError,
+    ResourceLimitError,
+)
 from equiframe.local import local_path
 from equiframe.tables import ArrowInput, require_dependency
 from equiframe.types import ArtifactRef
@@ -19,6 +24,10 @@ if TYPE_CHECKING:
     import pyarrow as pa
 
     from equiframe.comparison_types import ComparisonOptions
+
+
+class SnapshotSourceMissing(ArtifactIOError):
+    """The source of a verification snapshot disappeared before it could be opened."""
 
 
 def file_ref(
@@ -93,13 +102,19 @@ def snapshot(
     digest = hashlib.sha256()
     size = 0
     try:
-        source_file = (
-            source.open("rb")
-            if max_file_bytes is None
-            else open_regular_file(local_input_path(source))
-        )
-        chunk_bytes = min(1024 * 1024, options.max_disk_bytes + 1)
-        with source_file as reader, path.open("xb") as writer:
+        with ExitStack() as streams:
+            reader: BinaryIO
+            if max_file_bytes is None:
+                reader = streams.enter_context(source.open("rb"))
+            else:
+                try:
+                    reader = streams.enter_context(open_regular_file(local_input_path(source)))
+                except ArtifactIOError as error:
+                    if isinstance(error.__cause__, FileNotFoundError):
+                        raise SnapshotSourceMissing("snapshot source is missing") from error
+                    raise
+            writer = streams.enter_context(path.open("xb"))
+            chunk_bytes = min(1024 * 1024, options.max_disk_bytes + 1)
             while block := reader.read(chunk_bytes):
                 check()
                 size += len(block)

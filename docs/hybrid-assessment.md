@@ -3,7 +3,8 @@
 `equiframe verify assess` aplica las reglas declaradas del contrato, un
 Isolation Forest preentrenado y una segunda comparación de contenido en R.
 El contrato, las capturas y la referencia independiente se preparan como en
-la [guía de aceptación](first-acceptance-0.15.8.md). Para un `run.json` completo
+la [guía de aceptación](quickstart.md#5-run-the-installed-etl-acceptance-example).
+Para un `run.json` completo
 con la política de comparación predeterminada, se puede pasar directamente
 el recibo y la referencia Arrow IPC.
 
@@ -31,6 +32,11 @@ acepta los modos `assess` y `assess-execution` y exige código `0` y `publishabl
   nivel nominal de 0,10. El modelo y su huella se incluyen como JSON y la
   inferencia funciona sin scikit-learn. El [generador](../tools/train_volume_detector.py)
   documenta las distribuciones y las semillas.
+- Una salida vacía puede recibir un puntaje mediante el número de filas, aun
+  cuando el cociente entre salida y entrada quede indefinido. Si el proceso
+  exige filas de salida, declara esa condición en el contrato y verifica el
+  caso vacío. Un centavo de diferencia con volumen constante conserva las
+  variables de este modelo y se detecta en la comparación de contenido.
 - Un cambio en los valores puede conservar el volumen. Una agregación,
   expansión o lote inusual también puede ser legítimo. Las alertas ayudan
   a investigar cambios de volumen y el acuerdo con la referencia respalda

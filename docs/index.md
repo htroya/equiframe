@@ -58,8 +58,10 @@ Consulta [fuentes](universal-sources.md), [ventanas](migration-ir.md) y
 
 ## Release status
 
-The **0.16.0** candidate documents [hybrid ETL assessment](hybrid-assessment.md).
-Its local artifacts follow the [candidate verification process](releasing.md).
+**0.16.0** is published as Beta for the core and matching benchmark.
+See [hybrid ETL assessment](hybrid-assessment.md), the
+[installed quick start](quickstart.md) and the
+[release hashes](https://github.com/htroya/equiframe/releases/tag/v0.16.0).
 
 **0.15.8** is a published Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
 
@@ -93,7 +95,7 @@ sensitive details in a public issue.
 
 ## Start here
 
-[First ETL check and CI gate](first-acceptance-0.15.8.md).
+[First ETL check and CI gate](quickstart.md#5-run-the-installed-etl-acceptance-example).
 
 1. [Quick start](quickstart.md): identified artifacts, a clean environment,
    a complete small comparison and a fail-closed assertion

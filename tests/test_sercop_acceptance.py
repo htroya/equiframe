@@ -16,6 +16,7 @@ from equiframe._bundled_r import BundledR, _platform
 from equiframe._sercop import bundled_model
 from equiframe.cli import app
 from equiframe.evidence import canonical_bytes, describe_file, publish_json
+from equiframe.local import local_path
 
 
 def write_arrow(table: pa.Table, path: Path) -> ef.ArtifactRef:
@@ -269,6 +270,57 @@ def test_accept_execution_requires_bound_artifacts(tmp_path, monkeypatch, change
         assert report["constraint_failures"] == []
         (saved,) = output.glob("*-sercop/report.json")
         assert json.loads(saved.read_bytes()) == report
+
+
+@pytest.mark.parametrize(
+    "group,command", [("sercop", "accept-execution"), ("verify", "assess-execution")]
+)
+@pytest.mark.parametrize(
+    "case,exit_code,integrity_state",
+    [
+        ("missing_input", 3, "not_evaluable"),
+        ("missing_output", 3, "not_evaluable"),
+        ("changed_bytes", 1, "failed"),
+    ],
+)
+def test_execution_capture_cli_distinguishes_missing_from_changed_bytes(
+    tmp_path, group, command, case, exit_code, integrity_state
+):
+    request(tmp_path, "")
+    (receipt,) = (tmp_path / "execution").rglob("run.json")
+    execution = ef.ExecutionResult.model_validate_json(receipt.read_bytes())
+    part = execution.output if case == "missing_output" else execution.inputs[0]
+    assert part is not None
+    capture = local_path(part.data)
+    if case == "changed_bytes":
+        original = capture.read_bytes()
+        capture.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+    else:
+        capture.unlink()
+    run = CliRunner().invoke(
+        app,
+        [
+            group,
+            command,
+            str(receipt),
+            str(tmp_path / "reference.arrow"),
+            "--reference-binding",
+            str(tmp_path / "binding.json"),
+            "--output",
+            str(tmp_path / "assessment"),
+        ],
+    )
+    assert run.exit_code == exit_code, (run.output, run.exception)
+    report = json.loads(run.stdout)
+    assert report["publishable"] is False
+    assert report["contract"]["coverage"]["complete"] is False
+    integrity = report["contract"]["dimensions"]["integrity"]
+    assert integrity["state"] == integrity_state
+    if case != "changed_bytes":
+        role = "output" if case == "missing_output" else "input"
+        assert f"Missing {role} '{part.name}' capture" in integrity["reason"]
+        assert "Restore the capture or rerun the execution" in integrity["reason"]
+        assert str(tmp_path) not in integrity["reason"]
 
 
 @pytest.mark.parametrize(

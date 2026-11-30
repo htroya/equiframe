@@ -6,7 +6,7 @@
 
 > **EquiFrame 0.16.0 Beta**
 > SERCOP excludes missing amounts from grouped sums. The
-> [CI example](docs/first-acceptance-0.15.8.md) checks the final decision.
+> [CI example](docs/quickstart.md#5-run-the-installed-etl-acceptance-example) checks the final decision.
 > Install [EquiFrame](https://pypi.org/project/equiframe/0.16.0/) and the optional,
 > exactly paired [equiframe-benchmark](https://pypi.org/project/equiframe-benchmark/0.16.0/).
 > [Release notes and SHA-256 hashes](https://github.com/htroya/equiframe/releases/tag/v0.16.0)
@@ -90,7 +90,7 @@ python -I -m equiframe demo --role architect --output sql-good
 
 ## Quick start
 
-Beta 0.15.8 includes `verify accept`. The [ETL quickstart](docs/first-acceptance-0.15.8.md)
+Beta 0.16.0 includes `verify accept`. The [ETL quickstart](docs/quickstart.md#5-run-the-installed-etl-acceptance-example)
 generates a sample CSV, its reference binding and the requests for three CI
 outcomes. The checks return 0 for acceptance, 1 for a difference and 3 for
 unavailable evidence.
@@ -333,7 +333,7 @@ and [license scope](https://github.com/htroya/equiframe/blob/v0.16.0/NOTICE.md).
 
 > **EquiFrame 0.16.0 Beta**
 > SERCOP excluye de las sumas agrupadas los importes nulos que permite el contrato. El
-> [ejemplo para CI](docs/first-acceptance-0.15.8.md) comprueba la decisión integral.
+> [ejemplo para CI](docs/quickstart.md#5-run-the-installed-etl-acceptance-example) comprueba la decisión integral.
 > Instala [EquiFrame](https://pypi.org/project/equiframe/0.16.0/) y, si lo necesitas,
 > [equiframe-benchmark](https://pypi.org/project/equiframe-benchmark/0.16.0/) de la misma versión.
 > Las [notas de publicación y huellas SHA-256](https://github.com/htroya/equiframe/releases/tag/v0.16.0)
@@ -465,7 +465,7 @@ python -I -m equiframe demo --role architect --output sql-good
 
 ## Primeros pasos
 
-La beta 0.15.8 incluye `verify accept`. La [guía de primera verificación ETL](docs/first-acceptance-0.15.8.md)
+La beta 0.16.0 incluye `verify accept`. La [guía de primera verificación ETL](docs/quickstart.md#5-run-the-installed-etl-acceptance-example)
 genera un CSV de ejemplo, su vínculo de referencia y tres escenarios de CI.
 La CLI devuelve 0 al aceptar, 1 al detectar una diferencia y 3 cuando falta
 evidencia.
