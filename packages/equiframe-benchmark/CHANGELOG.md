@@ -1,3 +1,8 @@
+## 0.16.1 - Paired maintenance release
+
+- Pair with the core 0.16.1 verification update. Admit both 0.16.0 and 0.16.1
+  detector producer identities in generated schemas.
+
 ## 0.14.0 - versioned grouped execution profiles
 
 - Add opt-in feature-version 1.1 grouped-sum metrics from one captured

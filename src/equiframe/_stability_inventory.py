@@ -493,12 +493,12 @@ SCHEMA_INVENTORY = (
     (
         "detector-bundle-1.0.schema.json",
         "stable",
-        "243d08a3496a3403d019c46a367613079e719e7d53f1d68f7075c6dccd9b56e8",
+        "abe84908fb6cbcfe0843d4488800e4e1832aff4decf1b6285fb6cac66a161ab5",
     ),
     (
         "detector-fit-1.0.schema.json",
         "stable",
-        "47eadc66a2181bdd0eec475a73e8cba74e3d255957adb7fb03df3612f621951c",
+        "72022fec9a1223c934757176e0a9eec69feb7d6ea7d84e4ffda2806f186f810a",
     ),
     (
         "detector-score-result-1.0.schema.json",
