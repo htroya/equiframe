@@ -562,9 +562,9 @@ def verify(
             raise ExecutionTimeout("verification timeout")
 
     def capture_problem(
-        error: Exception, message: str, name: str | None = None
+        error: Exception, message: str, name: str | None = None, *, required: bool = True
     ) -> VerificationCheck:
-        if isinstance(error, SnapshotSourceMissing):
+        if required and isinstance(error, SnapshotSourceMissing):
             return _check("not_evaluable", str(error), name)
         limited = isinstance(error, (ResourceLimitError, ExecutionTimeout, MemoryError))
         return _check(
@@ -769,7 +769,9 @@ def verify(
             else:
                 fixed_expected = capture(expected, "reference output")
         except Exception as error:
-            errors.append(capture_problem(error, "expected_capture_failed"))
+            errors.append(
+                capture_problem(error, "expected_capture_failed", required=require_expected)
+            )
     binding = VerificationBinding.model_validate(
         dict(
             contract_sha256=contract_fingerprint(contract),
