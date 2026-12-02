@@ -2,32 +2,9 @@
 
 ## Current state
 
-EquiFrame 0.15.3 and the matching benchmark are available on PyPI, TestPyPI
-and GitHub. The four artifacts downloaded from each index matched their
-approved SHA-256 hashes. A clean consumer on each index passed dependency
-checks and the three ETL acceptance cases. [0.15.3 release notes and hashes](https://github.com/htroya/equiframe/releases/tag/v0.15.3) · [Documentation by version](versions.md)
-
-`equiframe 0.14.0` and the exactly paired `equiframe-benchmark 0.14.0` are
-**public Beta releases**, published on TestPyPI and PyPI on **19 November 2026**.
-The 0.13.6 maintenance pair was published on both indices on the same date.
-The downloaded wheels and source archives matched their approved SHA-256 hashes;
-clean consumers and offline source-archive rebuilds passed for both version pairs.
-
-- PyPI: [core 0.14.0](https://pypi.org/project/equiframe/0.14.0/) and
-  [benchmark 0.14.0](https://pypi.org/project/equiframe-benchmark/0.14.0/).
-- TestPyPI: [core 0.14.0](https://test.pypi.org/project/equiframe/0.14.0/) and
-  [benchmark 0.14.0](https://test.pypi.org/project/equiframe-benchmark/0.14.0/).
-- [0.14.0 release notes, original files and hashes](https://github.com/htroya/equiframe/releases/tag/v0.14.0).
-- Maintenance: [core 0.13.6](https://pypi.org/project/equiframe/0.13.6/),
-  [benchmark 0.13.6](https://pypi.org/project/equiframe-benchmark/0.13.6/) and
-  [release notes](https://github.com/htroya/equiframe/releases/tag/v0.13.6).
-
-Publication used the manual route below, without GitHub Actions; the temporary
-project tokens were revoked. The existing tags and index files are unchanged.
-The library is usable independently of a research corpus, DW or portal.
-Integration and scientific claims require their own evidence for their stated scope.
-
-The 0.14.0 source is identified by commit and artifact SHA-256.
+This procedure applies to the `equiframe 0.15.8` and
+`equiframe-benchmark 0.15.8` pair. Consult [documentation by version](versions.md)
+and the corresponding release notes for artifact checks and index availability.
 Source preparation does not establish validation or publication: verify the
 artifact-bound receipts and official index inventory. The public 0.12.2 tag and
 its receipts retain their original identities. The local 0.12.3 candidate tag

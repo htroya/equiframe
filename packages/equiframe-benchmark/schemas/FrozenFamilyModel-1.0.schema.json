@@ -767,7 +767,7 @@
       "additionalProperties": false,
       "properties": {
         "equiframe": {
-          "default": "0.14.0",
+          "default": "0.16.0",
           "enum": [
             "0.7.0",
             "0.8.0",
@@ -802,7 +802,23 @@
             "0.13.4",
             "0.13.5",
             "0.13.6",
-            "0.14.0"
+            "0.14.0",
+            "0.14.1",
+            "0.14.2",
+            "0.14.3",
+            "0.14.4",
+            "0.14.5",
+            "0.14.6",
+            "0.14.7",
+            "0.15.0",
+            "0.15.1",
+            "0.15.2",
+            "0.15.3",
+            "0.15.5",
+            "0.15.6",
+            "0.15.7",
+            "0.15.8",
+            "0.16.0"
           ],
           "title": "Equiframe",
           "type": "string"
@@ -1100,7 +1116,9 @@
             "prop_grupos_suma_modificada",
             "max_diferencia_relativa_grupo",
             "prop_grupos_cambio_desde_cero",
-            "cobertura_grupos"
+            "cobertura_grupos",
+            "media_diferencia_relativa_grupo",
+            "varianza_diferencia_relativa_grupo"
           ],
           "title": "Metric",
           "type": "string"
@@ -1766,7 +1784,8 @@
           "default": "1.0",
           "enum": [
             "1.0",
-            "1.1"
+            "1.1",
+            "1.2"
           ],
           "title": "Feature Version",
           "type": "string"

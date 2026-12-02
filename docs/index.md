@@ -2,10 +2,14 @@
 
 [Documentation by version](versions.md) · [0.14.0 errata](equiframe-0.14.0-errata.md)
 
+[Pretrained SERCOP model and ETL review with R](sercop-pretrained.md)
+
+[Evaluación híbrida general de ETL con reglas, Isolation Forest y R](hybrid-assessment.md)
+
 [Isolation Forest notebook](notebooks/03_isolation_forest.ipynb) shows training,
 calibration, detection, false alarms and missed faults on labeled synthetic lots.
 
-[Grouped execution profiles](grouped-profiles.md), new in public Beta 0.14.0:
+[Grouped execution profiles](grouped-profiles.md), introduced in 0.14.0:
 versioned input/output group metrics for existing preprocessing and detectors.
 
 [Measured detection, false alarms and API costs](detection-benchmark.md): a
@@ -54,7 +58,12 @@ Consulta [fuentes](universal-sources.md), [ventanas](migration-ir.md) y
 
 ## Release status
 
-**0.15.8** is the latest public Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
+**0.16.0** is published as Beta for the core and matching benchmark.
+See [hybrid ETL assessment](hybrid-assessment.md), the
+[installed quick start](quickstart.md) and the
+[release hashes](https://github.com/htroya/equiframe/releases/tag/v0.16.0).
+
+**0.15.8** is a published Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
 
 **0.14.0 is published as public Beta**, together with the exactly paired
 `equiframe-benchmark`, on PyPI and TestPyPI since **19 November 2026**.
@@ -69,9 +78,9 @@ the [manual release procedure](releasing.md). Stable API and persisted-format
 commitments remain unchanged. Historical Alpha materials are preserved under
 `archive/research-a14` and excluded from current distributions.
 
-Project-owned code uses MIT. Included third-party components retain their
-licenses; the core archive expression is `MIT AND Apache-2.0` because it includes
-CycloneDX schemas. See [licensing](licensing.md) and the packaged notices.
+Project-owned code uses MIT. CycloneDX schemas, the SERCOP model and the
+included offline R interpreter and its native libraries retain their own
+licenses. See [licensing](licensing.md) and the packaged notices.
 Production certification, scientific accuracy, security-response guarantees and
 data-warehouse acceptance each require their own evidence.
 
@@ -85,6 +94,8 @@ See [maintenance](maintenance.md) and [security](security.md); never submit
 sensitive details in a public issue.
 
 ## Start here
+
+[First ETL check and CI gate](quickstart.md#5-run-the-installed-etl-acceptance-example).
 
 1. [Quick start](quickstart.md): identified artifacts, a clean environment,
    a complete small comparison and a fail-closed assertion

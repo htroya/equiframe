@@ -61,6 +61,10 @@ EXACT_RESOURCE_FILES = frozenset(
             "equiframe/examples/integrations/eda_generic.py",
         ),
         (
+            "examples/integrations/accept_in_ci.py",
+            "equiframe/examples/integrations/accept_in_ci.py",
+        ),
+        (
             "examples/integrations/outcome_gates.py",
             "equiframe/examples/integrations/outcome_gates.py",
         ),
@@ -1029,7 +1033,9 @@ def execute_cell(
         )
         runner.run([*uv, "pip", "check", "--python", str(python)], stage="runtime-pip-check")
         manifest = directory / "wheel-payload.json"
-        write_json(manifest, {**metadata, "checkout": str(ROOT)})
+        write_json(
+            manifest, {**metadata, "checkout": str(ROOT), "pyarrow_required": "pyarrow" in runtime}
+        )
         binding = directory / "runtime-binding.json"
         runner.run(
             probe_command(python, probe, manifest, profile, binding, source), stage="public-api"

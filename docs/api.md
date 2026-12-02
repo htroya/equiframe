@@ -459,6 +459,12 @@ scope. Use `--require-execution` when the job also requires captured completed
 executions for every candidate. The plan in each captured execution must
 match the plan fingerprint supplied in the binding.
 
+The SDK change proposed after 0.16.0 reports a missing input or output capture
+as `not_evaluable` with exit 3 in `sercop accept-execution` and
+`verify assess-execution`. The JSON integrity reason identifies the capture to
+restore. A capture with changed bytes or a confirmed difference still returns
+exit 1. All of these outcomes block publication.
+
 Python callers can supply `acceptance=AcceptanceRequirements(reference=...)`
 to `verify`, along with the reference artifact, plan hash and all snapshots.
 Use the same trusted reference distribution channel as the CLI. To consume
@@ -615,4 +621,4 @@ rejections remain part of the capability contract, not fallback behavior.
 
 ## Experimental profile 1.2
 
-The unreleased source admits explicit `feature_version="1.2"` for `GroupedProfileFeature` metrics `media_diferencia_relativa_grupo` and `varianza_diferencia_relativa_grupo`. They summarize nonnegative relative changes for common groups with nonzero valid input sums, can exceed one and retain undefined/unavailable states. Version 1.0 remains the default. See [formulas and measured limits](public-spending-evaluation.md) and [exact versus statistical conclusions](reliability.md).
+EquiFrame 0.16.0 admits opt-in `feature_version="1.2"` for `GroupedProfileFeature` metrics `media_diferencia_relativa_grupo` and `varianza_diferencia_relativa_grupo`. They summarize nonnegative relative changes for common groups with nonzero valid input sums, can exceed one and retain undefined/unavailable states. Version 1.0 remains the default. See [formulas and measured limits](public-spending-evaluation.md) and [exact versus statistical conclusions](reliability.md).

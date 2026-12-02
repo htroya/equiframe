@@ -2,23 +2,30 @@
 
 [Handbook](index.md) · [Recipes](recipes.md) · [Semantics](semantics.md)
 
-This guide targets **0.14.0** artifacts and uses synthetic local data. Its
-commands require identified artifacts after the [release gates](releasing.md)
-pass. Check the official index for availability and verify the artifact hashes.
+This guide uses the published **0.16.0** artifacts and synthetic local data.
+See the [release notes](https://github.com/htroya/equiframe/releases/tag/v0.16.0)
+for the wheel and source archive SHA-256 hashes.
 It works outside a source checkout. The supported range is Python 3.10–3.13;
 use the exact interpreter/platform dependency closure reviewed for your artifact.
 The first-use builder produces a separate hash lock for the selected minor.
 Metadata admission is not a claim of support for every platform. See
 [compatibility](compatibility.md).
 
-## 1. Install the artifact you were given
+## 1. Install 0.16.0 in a clean environment
+
+Create the environment outside the source checkout.
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install "equiframe==0.16.0"
+python -m pip check
+```
 
 The commands below demonstrate the optional [offline wheelhouse](installed-private.md)
-route, with normal pip resolution and a separate hash-locked trial. For registry
-installation, use the README after the corresponding [release gates](releasing.md)
-have verified ownership and publication. For an offline delivery, obtain:
+route. For an offline delivery, obtain:
 
-- `equiframe-0.14.0-py3-none-any.whl`
+- `equiframe-0.16.0-py3-none-any.whl`
 - A receipt identifying its commit and expected SHA-256, received through a
   channel you trust independently of the artifact
 - A wheelhouse containing the reviewed runtime dependency wheels for your
@@ -29,7 +36,7 @@ same untrusted archive cannot authenticate its sender. Check the supplied wheel
 against the separate receipt before installing. For example, from its directory:
 
 ```bash
-python3.12 -c "from pathlib import Path; import hashlib; p=Path('equiframe-0.14.0-py3-none-any.whl'); print(hashlib.sha256(p.read_bytes()).hexdigest())"
+python3.12 -c "from pathlib import Path; import hashlib; p=Path('equiframe-0.16.0-py3-none-any.whl'); print(hashlib.sha256(p.read_bytes()).hexdigest())"
 ```
 
 Compare the printed value with the receipt. Stop on a mismatch. Do not copy the
@@ -44,9 +51,9 @@ mkdir equiframe-consumer
 cd equiframe-consumer
 python3.12 -m venv .venv
 . .venv/bin/activate
-WHEEL=/absolute/path/equiframe-0.14.0-py3-none-any.whl
+WHEEL=/absolute/path/equiframe-0.16.0-py3-none-any.whl
 WHEELHOUSE=/absolute/path/reviewed-wheelhouse
-python -m pip install --no-index --find-links "$WHEELHOUSE" "${WHEEL}[arrow]"
+python -m pip install --no-index --find-links "$WHEELHOUSE" "$WHEEL"
 python -m pip check
 python -I -c "import equiframe, sys; print(sys.version); print(equiframe.__version__); print(equiframe.__file__)"
 ```
@@ -137,20 +144,39 @@ numbers are exact, only NULL is a missing-value representation, and nullable is
 a visible default rather than inferred from observed rows. Use reviewed explicit
 `ColumnSpec` definitions for domain units, allowed values and nullability.
 
+Duplicating the entire composite key in the expected table can produce
+`not_evaluable` with `complete=True`. Require the equivalence decision for
+acceptance. For grouped comparisons, also inspect the state and coverage when
+a declared Decimal group contains NULL.
+
 ## 4. Choose only the dependencies you need
 
 | Extra | Purpose |
 |---|---|
-| None | Contract models/validation, serialization, CLI and local artifact support |
-| `arrow` | Tabular comparison and Arrow capture/readers |
+| None | Contract validation, serialization, CLI, Arrow, the pretrained SERCOP forest and portable R |
+| `arrow` | Retained for existing installation commands. Arrow is included in the base package. |
 | `pandas`, `polars`, `duckdb` | The named native engine plus PyArrow |
 | `engines` | All three native engines plus PyArrow |
 | `ml` | Fit Isolation Forest with scikit-learn and NumPy |
 
-Change `[arrow]` in the local wheel command to the extra you need. Use
+Append the extra you need to the local wheel path in the install command. Use
 `[engines,ml]` when you need both. Extra names do not supply missing binaries in an
 offline wheelhouse. `import equiframe` itself does not import the optional engines,
 Arrow, NumPy or scikit-learn. Missing optional dependencies fail explicitly.
+
+## 5. Run the installed ETL acceptance example
+
+```bash
+python -I -m equiframe.examples.integrations.verify_accept --work-dir acceptance-evidence
+```
+
+Use a fresh output directory. The example calculates expected totals in
+integer cents with an independent Python loop and compares them to Arrow
+aggregations. The conforming case returns `0`, the one-cent change returns
+`1`, and requiring an execution receipt without supplying one returns `3`.
+The example process succeeds when all three outcomes match their expectations.
+The [CI wrapper](../examples/integrations/accept_in_ci.py) requires exit code
+`0` and `publishable=true` in the top-level report.
 
 Continue with [the three reproducible recipes](recipes.md),
 [API reference](api.md), and [upgrade/failure guidance](upgrading.md).

@@ -1,12 +1,10 @@
-# Install identified 0.14.0 artifacts offline
+# Install identified 0.15.8 artifacts offline
 
 [Quick start](quickstart.md) · [Compatibility](compatibility.md) · [Release policy](releasing.md)
 
-The `0.14.0` public Beta is available on PyPI and TestPyPI for both `equiframe`
-and `equiframe-benchmark` since 19 November 2026; see the verified
-[release status](releasing.md). This guide describes the optional
-offline/local-artifact route. A private wheelhouse needs its own inventory and
-matching Python/platform dependencies even when the package is publicly available.
+Use `0.15.8` for both `equiframe` and `equiframe-benchmark`. This guide covers the
+offline installation route. The [release process](releasing.md) describes how
+to verify public registry files and their SHA-256 hashes.
 Historical A7 introduced the minimum-Polars expression-composition correction;
 earlier alpha revisions remain in the changelog. Identify both current artifacts
 by their separate wheel hashes.
@@ -14,6 +12,10 @@ The earlier 0.11.1 artifacts retain their historical identity. Match the commit 
 the version. Project-owned code is MIT; third-party notices retain their terms.
 Registry ownership, upload and clean installation have their own gates; consult
 the verified release status rather than installing an unrelated homonym.
+
+For a local **0.16.0** candidate trial, replace the version pins below with
+`0.16.0` and use a verified private wheelhouse with both matching distributions
+and their resolved dependencies.
 
 ## Normal pip resolution from a private wheelhouse
 
@@ -32,7 +34,7 @@ cd equiframe-consumer
 python3.12 -m venv .venv
 WHEELHOUSE=/absolute/path/reviewed-wheelhouse
 .venv/bin/python -I -m pip install --no-index --find-links="$WHEELHOUSE" \
-  'equiframe[engines,ml]==0.14.0' --report install-report.json
+  'equiframe[engines,ml]==0.15.8' --report install-report.json
 .venv/bin/python -I -m pip check
 .venv/bin/python -I -c 'import equiframe, importlib.metadata, sys; print(sys.executable); print(equiframe.__file__); print(importlib.metadata.version("equiframe"))'
 ```
@@ -44,7 +46,7 @@ New-Item -ItemType Directory equiframe-consumer
 Set-Location equiframe-consumer
 py -3.12 -m venv .venv
 $Wheelhouse = 'C:\authorized\wheelhouse'
-.\.venv\Scripts\python.exe -I -m pip install --no-index --find-links="$Wheelhouse" 'equiframe[engines,ml]==0.14.0' --report install-report.json
+.\.venv\Scripts\python.exe -I -m pip install --no-index --find-links="$Wheelhouse" 'equiframe[engines,ml]==0.15.8' --report install-report.json
 .\.venv\Scripts\python.exe -I -m pip check
 .\.venv\Scripts\python.exe -I -c 'import equiframe, importlib.metadata, sys; print(sys.executable); print(equiframe.__file__); print(importlib.metadata.version("equiframe"))'
 ```
@@ -52,15 +54,17 @@ $Wheelhouse = 'C:\authorized\wheelhouse'
 The imported file must be under this environment's `site-packages`. The primary
 trial deliberately lets pip resolve dependencies from wheel metadata. No
 `--no-deps` is used to conceal missing requirements. Base and individual extras
-must be tested in separate fresh environments; base must contain no Arrow,
-engines, NumPy or scikit-learn. Benchmark base intentionally includes core Arrow;
-its separate extras are `engines`, `ml` and `resources`.
+must be tested in separate fresh environments. Both base installations include
+Arrow. Native engines and scikit-learn require their corresponding extras. The
+benchmark extras are `engines`, `ml` and `resources`. Core also includes the
+[pretrained SERCOP model and portable R](sercop-pretrained.md) for offline review
+on Windows and Linux x64 with glibc.
 
 For the benchmark, the wheelhouse must contain its exact matching core wheel:
 
 ```bash
 .venv/bin/python -I -m pip install --no-index --find-links="$WHEELHOUSE" \
-  'equiframe-benchmark[engines,ml,resources]==0.14.0' --report benchmark-install.json
+  'equiframe-benchmark[engines,ml,resources]==0.15.8' --report benchmark-install.json
 .venv/bin/python -I -m pip check
 ```
 
@@ -80,7 +84,7 @@ python3.12 -m venv .venv-hashed
 Hash integrity does not authenticate a publisher or establish semantic correctness.
 Minimum-direct and latest-permitted resolutions have separate real locks and
 receipts. They do not prove every cross-product allowed by dependency ranges.
-The stable `0.14.0` pin does not require prerelease resolution. Historical alpha
+The `0.15.8` pin resolves without `--pre`. Historical alpha
 artifacts retain their separate exact pins and hashes. Never change global pip
 configuration or describe an offline installation as a public PyPI installation.
 

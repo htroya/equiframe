@@ -4,6 +4,27 @@
 
 ## Current release evidence
 
+**0.16.0 is available as public Beta.** The
+[release notes](https://github.com/htroya/equiframe/releases/tag/v0.16.0)
+identify the core and benchmark files by SHA-256. To run the three semantic
+families with each native engine pair in both directions, install the verified
+0.16.0 core wheel with `[engines]` and the matching benchmark wheel in a clean
+environment. Install `pytest` and `hypothesis` for the source tests, then run
+the following from a checkout of `v0.16.0` using that environment:
+
+```text
+python -I -B -m pytest -q tests/test_migration_semantic_directions.py::test_semantic_native_directions_and_independent_validation_scope tests/test_migration_backends.py::test_native_decimal_sum_currency_groups_and_all_null tests/test_grouped_matrix.py::test_all_directed_engine_pairs
+python -I -m equiframe.examples.integrations.verify_accept --work-dir acceptance-evidence
+python -I -m equiframe_benchmark.pilot --output pilot-synthetic
+```
+
+The tests compare against explicit expected values, check exact decimal
+grouping and retain unavailable outcomes for null totals. The two installed
+examples use fresh destinations and synthetic inputs. The benchmark pilot's
+candidate labels require review before a scientific freeze.
+
+### Historical 0.15.8 evidence
+
 **0.15.8 is available as public Beta.** The [0.15.8 compatibility measurements](compatibility-0.15.8-measurements.md)
 record the exact wheel, dependency combinations, timings and pending cells.
 See the [0.15.8 release notes](https://github.com/htroya/equiframe/releases/tag/v0.15.8)
@@ -28,10 +49,9 @@ installed suites each passed 10,299 tests on Windows (94 skipped) and 10,355 on
 Linux aarch64 (38 skipped). Sixteen installed minimum/latest cells across Python
 3.10–3.13 passed 167 cases each. The release notes distinguish the matrix scope,
 omissions and Linux-only current real-R execution. These results belong to
-0.13.5, not to this new 0.13.6 maintenance target or a later artifact.
+0.13.5.
 
-The current candidate requires fresh artifact-bound checks. The following
-historical matrices retain their original dates and identities. Start with
+The following historical matrices retain their original dates and identities. Start with
 [choosing an API](choosing-api.md) for existing workflows and consult the
 [release procedure](releasing.md) for current candidate acceptance.
 
@@ -137,9 +157,9 @@ Missing extras fail explicitly with a diagnostic identifying the dependency.
 `files` supplies local file readers and the initial Pandas DataFrame. Select the
 `polars` or `duckdb` extra as well when that engine is the conversion target.
 `equiframe doctor --extra files` checks installed dependency metadata without
-loading a dataset. The optional language-R reviewer requires a user-installed
-`Rscript` executable and base R; it has no Python installation extra and does not
-install R packages. Its result records the R version actually used.
+loading a dataset. The standalone language-R reviewer accepts a user-selected
+`Rscript`. The SERCOP workflow uses the bundled base R on Windows and Linux x64
+with glibc. Each completed review records the actual R version.
 
 File loading and language-R review were introduced on 26 October and exercised
 in the implementation runs above. Their stabilization commits to the admitted
@@ -305,6 +325,6 @@ use the same fallback from the explicitly declared development dependency.
 Normal pip resolution chooses compatible branches within unchanged native
 dependency ranges; the recorded locks identify those branches per Python.
 
-## Unreleased feature version 1.2
+## Optional feature version 1.2
 
-Current development source explicitly admits feature version 1.2 and its mean/variance grouped metrics. The published 0.14.0 reader rejects 1.2; do not pass these new payloads to that reader. Outer format markers remain 1.0, and defaults and old feature formulas remain unchanged. Reviewed compatibility and schema fingerprints admit only the new enum alternatives. Exact experimental artifact identities and the legacy model-producer marker limitation are documented in the [public-data study](public-spending-evaluation.md). This does not publish a new stable producer or change earlier tags.
+The 0.16.0 reader admits feature version 1.2 and its mean/variance grouped metrics. The published 0.14.0 reader rejects 1.2; do not pass these new payloads to that reader. Outer format markers remain 1.0, and defaults and old feature formulas remain unchanged. Reviewed compatibility and schema fingerprints admit only the new enum alternatives. Exact experimental artifact identities and the legacy model-producer marker limitation are documented in the [public-data study](public-spending-evaluation.md).

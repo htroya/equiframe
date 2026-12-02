@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from typing_extensions import TypeAliasType
 
-from equiframe._comparison_io import batches, snapshot
+from equiframe._comparison_io import SnapshotSourceMissing, batches, snapshot
 from equiframe._error_reporting import report_failure
 from equiframe._physical import verify_table_metadata
 from equiframe._regular_io import local_output_directory
@@ -564,6 +564,8 @@ def verify(
     def capture_problem(
         error: Exception, message: str, name: str | None = None
     ) -> VerificationCheck:
+        if isinstance(error, SnapshotSourceMissing):
+            return _check("not_evaluable", str(error), name)
         limited = isinstance(error, (ResourceLimitError, ExecutionTimeout, MemoryError))
         return _check(
             "not_evaluable" if limited else "failed",
@@ -571,14 +573,23 @@ def verify(
             name,
         )
 
-    def capture(ref: ArtifactRef) -> ArtifactRef:
+    def capture(ref: ArtifactRef, description: str) -> ArtifactRef:
         nonlocal retained_bytes
         if ref in snapshots_by_source:
             return snapshots_by_source[ref]
         checkpoint()
-        value = snapshot(
-            ref, directory, opts, checkpoint, max_file_bytes=opts.max_disk_bytes - retained_bytes
-        )
+        try:
+            value = snapshot(
+                ref,
+                directory,
+                opts,
+                checkpoint,
+                max_file_bytes=opts.max_disk_bytes - retained_bytes,
+            )
+        except SnapshotSourceMissing as error:
+            raise SnapshotSourceMissing(
+                f"Missing {description} capture. Restore the capture or rerun the execution."
+            ) from error
         try:
             rows = 0
             with batches(value, opts, checkpoint) as (_, stream):
@@ -616,12 +627,13 @@ def verify(
         retained_bytes += comparison.differences.size_bytes
         return comparison
 
-    def table(t: TableArtifact) -> TableArtifact:
+    def table(t: TableArtifact, role: str) -> TableArtifact:
+        description = f"{role} '{t.name}'"
         copied = TableArtifact.model_validate(
             {
                 **t.model_dump(),
-                "data": capture(t.data),
-                "index": capture(t.index) if t.index else None,
+                "data": capture(t.data, description),
+                "index": capture(t.index, description + " index") if t.index else None,
             }
         )
         verify_table_metadata(copied, check=checkpoint)
@@ -654,8 +666,8 @@ def verify(
                 )
             )
             try:
-                output = table(value.output) if value.output else None
-                inputs = tuple(table(t) for t in value.inputs)
+                output = table(value.output, "output") if value.output else None
+                inputs = tuple(table(t, "input") for t in value.inputs)
                 execution = ExecutionResult.model_validate(
                     {**value.model_dump(), "inputs": inputs, "output": output}
                 )
@@ -678,7 +690,7 @@ def verify(
                 )
             )
             try:
-                captured[name] = capture(value)
+                captured[name] = capture(value, f"output '{name}'")
                 output_sources[name] = value
             except Exception as error:
                 errors.append(capture_problem(error, "artifact_capture_failed", name))
@@ -711,7 +723,7 @@ def verify(
     fixed_snapshots = {}
     for name, ref in (snapshots or {}).items():
         try:
-            fixed_snapshots[name] = capture(ref)
+            fixed_snapshots[name] = capture(ref, f"input '{name}'")
         except Exception as error:
             errors.append(capture_problem(error, "input_capture_failed", name))
     if not fixed_snapshots and executions:
@@ -752,10 +764,10 @@ def verify(
                     expected_unavailable = "Expected output index is not in the contract columns"
                 else:
                     for item in expected_run.inputs:
-                        table(item)
-                    fixed_expected = table(expected_run.output).data
+                        table(item, "reference input")
+                    fixed_expected = table(expected_run.output, "reference output").data
             else:
-                fixed_expected = capture(expected)
+                fixed_expected = capture(expected, "reference output")
         except Exception as error:
             errors.append(capture_problem(error, "expected_capture_failed"))
     binding = VerificationBinding.model_validate(

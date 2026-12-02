@@ -1,13 +1,32 @@
-## Unreleased — experimental grouped profile 1.2
+## 0.16.0 - Hybrid ETL assessment and grouped profile 1.2
 
+- Add `verify assess` and `verify assess-execution` for declared ETL, combining
+  contract rules, the pretrained batch-volume Isolation Forest and independent
+  verification in R. Require complete evidence for the CI publication gate.
 - Add `verify run --require-expected` to enforce an expected-artifact comparison in automated acceptance.
+- Use the per-review directory as the bundled Windows R process's user directory.
 - Apply the maintainer's manual TestPyPI and PyPI publication policy.
 
 - Add opt-in exact-rational mean and population variance of eligible group relative changes; preserve 1.0/1.1 defaults and old payloads.
 - Validate nested detector models once at public inference boundaries and reuse the canonical fit serialization for both fingerprints.
-- Review schema and stable-model enum expansions explicitly. No new index release is claimed.
+- Review schema and stable-model enum expansions explicitly.
 - Publish separate public-spending measurements, severity controls, tree paths and costs, including negative findings.
 - Simplify both public tutorials to an unversioned PyPI installation, explain their purpose in plain Spanish, and retain fully executed Linux notebook outputs.
+
+## 0.15.8 - SERCOP null handling and reproducible installation
+
+- Exclude absent reference amounts from grouped SERCOP measurements. Keep NULL
+  and zero distinct in source captures and retain the trained forest and threshold.
+- Record the SERCOP profile policy and identify unavailable profile features.
+- Provide a publication gate example, aligned installation guides and specific
+  dependency hints for dataset commands.
+
+## 0.15.7 - captured SERCOP execution acceptance
+
+- Add `equiframe sercop accept-execution` for a completed `run.json` and a bound
+  independent Arrow IPC reference.
+- Identify failed input and output constraints in SERCOP case reports and retain
+  the comparison, Isolation Forest and R findings.
 
 ## 0.15.3 - verify the packaged ETL example
 
@@ -17,18 +36,53 @@
 ## 0.15.2 - consistent first-use documentation
 
 - Align the packaged first-use guide, README and installation pins with the release.
-- Ship the [exact ETL acceptance example](https://github.com/htroya/equiframe/blob/v0.15.2/docs/first-acceptance-0.15.2.md) with the wheel.
+- Ship an executable strict ETL acceptance example and document its exit codes.
 
-## 0.15.1 - verification request compatibility
+## 0.15.1 - preserve verification request serialization
 
-- Preserve historical verification request serialization when optional execution evidence is absent.
-- Pair both distributions at 0.15.1. The [first acceptance guide](docs/first-acceptance-0.15.1.md) walks through the exact comparison, reference binding and exit codes.
+- Omit the optional execution evidence field when empty.
 
-## 0.15.0 - exact ETL acceptance
+## 0.15.0 - exact ETL acceptance with a retained reference binding
 
-- Add `verify accept` with exact numeric comparison and a retained reference binding.
-- Verify captured plan identity when execution evidence is required and reject expected executions from a different contract or input batch.
-- See the [temporal evaluation](validation/library_detection/results/temporal-0150/README.md) for observed outcomes with the exact 0.15.0 wheel.
+- Add `verify accept` and an equivalent Python acceptance policy.
+- Require exact numeric comparison and retain the reference authorization.
+- Enforce execution plan identity when captured execution evidence is supplied.
+- Refuse strict expected executions from a different contract or input batch.
+
+## 0.14.7 - complete verification evidence
+
+- Evaluate required contract rules during strict acceptance.
+- Bind reference acceptance to every input and the comparison policy.
+- Reuse bounded captures and accept optional captured execution evidence.
+
+## 0.14.6 - local candidate
+
+The resource-scan test fixture needed to initialize the new budget. The
+candidate stayed local. The next candidate includes that fixture correction.
+
+## 0.14.5 - verify distinct expected artifacts
+
+- Reject candidate aliases under strict ETL acceptance, including hard links.
+- Bind an expected artifact to a trusted contract, plan and named snapshots.
+- Verify complete keys, multiplicity, zero and NULL when group sums coincide.
+
+## 0.14.4 - exact ETL acceptance and manual publishing
+
+- Require a successful reference comparison with `verify run --require-expected`.
+- Remove the external reviewer from the manual publication policy.
+
+## 0.14.3 - frozen Isolation Forest inference
+
+- Validate detector state at the public boundary and reuse one canonical serialization of the fit for both fingerprints.
+- Document 0.14.0 errata and version-specific installation and upgrade paths.
+
+## 0.14.2 - rejected candidate
+
+The paired benchmark failed its generated StudyResult schema check before index upload.
+
+## 0.14.1 - rejected candidate
+
+The candidate stopped before index upload because the notebook did not pass Ruff. Its tag remains available for traceability.
 
 ## 0.14.0 - versioned grouped execution profiles
 

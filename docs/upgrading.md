@@ -3,6 +3,75 @@
 [Handbook](index.md) · [Compatibility](compatibility.md) · [Security](security.md) ·
 [Release/rollback](releasing.md)
 
+## 0.15.8 - SERCOP null handling
+
+The SERCOP flow excludes missing source amounts from grouped measurements.
+Original Arrow captures and row counts preserve the input rows. Public grouped
+profiling keeps its existing behavior. The SERCOP report identifies its profile
+policy. Use the [CI gate example](first-acceptance-0.15.8.md) to check the exit
+code and top-level publishability together.
+
+## 0.15.7 - captured SERCOP execution acceptance
+
+`sercop accept-execution` uses a completed `run.json` with the independent Arrow
+IPC reference and its binding. SERCOP reports use `contract_constraints_failed`
+for cases with an input or output constraint violation. Consumers can read
+`comparison_case` for the model and comparison diagnosis in those cases and
+`publishable` for the final acceptance decision.
+
+## 0.15.6 - SERCOP model and offline R review
+
+Install both distributions at 0.15.6. The core package includes Arrow and the
+[pretrained SERCOP forest](sercop-pretrained.md). The SERCOP acceptance command
+can use the included R interpreter offline on Windows or Linux x64 with glibc.
+
+## 0.15.3 - first-use kit packaging
+
+Install both distributions at 0.15.3. The packaged
+[first ETL check](first-acceptance-0.15.3.md) is verified by the installation kit.
+
+## 0.15.2 - consistent first-use documentation
+
+Install `equiframe` and `equiframe-benchmark` at 0.15.2. The
+[first ETL check](https://github.com/htroya/equiframe/blob/v0.15.2/docs/first-acceptance-0.15.2.md) uses the same acceptance API.
+
+## 0.15.1: compatible verification requests
+
+Empty execution evidence uses the historical request representation.
+Captured executions and exact acceptance reports remain available.
+The 0.15.1 benchmark requires core 0.15.1.
+
+## 0.15.0: exact acceptance receipts
+
+Use `verify accept` with the reference binding. A successful report retains
+the exact comparison policy and snapshots. Use `--require-execution` to
+require a captured execution for each output. Existing verification reports
+keep their original shape. The 0.15.0 pair uses stable profile versions
+1.0 and 1.1. The experimental 1.2 study has its own wheel and results.
+
+## 0.14.7: required rules and verification bindings
+
+Strict acceptance evaluates required rules on verified captures. Trusted
+reference documents now require all declared input hashes and a
+comparison specification fingerprint. Recreate earlier reference
+documents with the producer using the documented policy. New detector
+fits record producer 0.14.7 and the optional benchmark is paired with
+core 0.14.7.
+
+## 0.14.5: expected artifact and batch identity
+
+Strict verification requires a distinct expected file. A trusted binding can
+also tie the reference to named input hashes, the contract and the plan.
+New detector fits record producer 0.14.5. The optional benchmark is paired
+with core 0.14.5. Existing admitted detector formats remain readable.
+
+## 0.14.4: detector inference patch
+
+Existing 0.14.0 bundles retain their scores, decisions and fingerprints when read by
+0.14.4. New fits carry producer 0.14.4. Use a reader that admits that producer
+when exchanging new bundles. The optional benchmark is paired with core 0.14.4.
+See [version-specific guides](versions.md).
+
 ## 0.13.5: additive grouped numeric comparison
 
 Existing callers need no changes. `compare_grouped` adds a separate reusable

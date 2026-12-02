@@ -54,14 +54,18 @@ def single(pattern: str) -> Path:
 
 
 def readme_consumer_script(readme: str) -> str:
-    """Execute all four literal blocks with files and independent assertions."""
+    """Execute all five literal blocks with files and independent assertions."""
+    from textwrap import indent
+
     blocks = [part.split("```", 1)[0] for part in readme.split("```python\n")[1:]]
     if (
-        len(blocks) != 4
+        len(blocks) != 5
         or 'ef.load_dataset("orders.json")' not in blocks[0]
         or 'ef.load_dataset("orders.parquet"' not in blocks[1]
-        or "ef.diff(" not in blocks[2]
-        or "summary = ef.compare_grouped(" not in blocks[3]
+        or 'ef.load_dataset("invoices.parquet", target="polars")' not in blocks[2]
+        or 'ef.convert_dataset(source, target="duckdb")' not in blocks[2]
+        or "ef.diff(" not in blocks[3]
+        or "summary = ef.compare_grouped(" not in blocks[4]
     ):
         raise RuntimeError("README examples changed; review the installed consumer assertions")
     fixtures = """
@@ -82,6 +86,20 @@ assert converted.target == "duckdb"
     parquet = """
 assert polars_df.to_dicts() == _qa_rows
 assert loaded.info.rows == 30000 and loaded.target == "polars"
+"""
+    migration_fixture = """
+from contextlib import redirect_stdout as _qa_redirect_stdout
+from io import StringIO as _qa_StringIO
+import pandas as _qa_pd
+_qa_invoices = [{"invoice": i, "amount": 2 * i - 6} for i in range(1, 8)]
+_qa_pq.write_table(_qa_pa.Table.from_pylist(_qa_invoices), "invoices.parquet")
+_qa_migration_output = _qa_StringIO()
+with _qa_redirect_stdout(_qa_migration_output):
+"""
+    migration = """
+assert source.target == "polars" and source.info.rows == len(_qa_invoices)
+assert result.target == "duckdb" and result.info.rows == len(_qa_invoices)
+assert _qa_migration_output.getvalue().strip() == str(_qa_pd.DataFrame(_qa_invoices[:5])).strip()
 """
     comparison = """
 assert result.state == "different" and result.complete
@@ -108,7 +126,7 @@ assert summary.added_groups == summary.removed_groups == 1
 assert summary.group_coverage == summary.comparison_coverage == _qa_Fraction(3, 5)
 assert summary.reference_coverage == _qa_Fraction(3, 4)
 assert summary.complete is True and summary.unavailable_groups == 0
-print("Four literal README blocks verified: load, convert, row regression and exact grouped sums")
+print("Five literal README blocks verified: load, migrate, row regression and exact grouped sums")
 """
     return (
         fixtures
@@ -116,9 +134,12 @@ print("Four literal README blocks verified: load, convert, row regression and ex
         + loaded
         + blocks[1]
         + parquet
-        + blocks[2]
-        + comparison
+        + migration_fixture
+        + indent(blocks[2], "    ")
+        + migration
         + blocks[3]
+        + comparison
+        + blocks[4]
         + grouped
     )
 
@@ -374,7 +395,9 @@ except ef.EquivalenceAssertionError as error:
     assert scenario != 'equivalent' and error.code == scenario
 else:
     assert scenario == 'equivalent'
-for name in ('pyarrow', 'pandas', 'polars', 'duckdb', 'numpy', 'sklearn', 'pytest'):
+assert importlib.util.find_spec('pyarrow') is not None
+assert 'pyarrow' not in sys.modules
+for name in ('pandas', 'polars', 'duckdb', 'numpy', 'sklearn', 'pytest'):
     assert importlib.util.find_spec(name) is None, name
 print('Base-only installed assertion consumer:', scenario)
 """
@@ -662,11 +685,19 @@ for title in ('index','quickstart','recipes','api','semantics','compatibility',
               'grouped-comparison'):
     assert handbook.joinpath(title + '.md').read_text(encoding='utf-8').strip()
 assert equiframe.__version__ == importlib.metadata.version('equiframe') == sys.argv[1]
-for name in ('pandas', 'polars', 'duckdb', 'sklearn', 'numpy', 'pyarrow',
+assert importlib.util.find_spec('pyarrow') is not None
+assert 'pyarrow' not in sys.modules
+for name in ('pandas', 'polars', 'duckdb', 'sklearn', 'numpy',
              'openpyxl', 'xlrd', 'defusedxml',
              'pytest', 'hypothesis', 'IPython', 'jupyter', 'equiframe_benchmark'):
     assert importlib.util.find_spec(name) is None, name
 print('Installed wheel imports from clean site-packages without engines/ML/dev tools')
+from equiframe._sercop import bundled_model
+sercop_info, sercop_model = bundled_model()
+assert sercop_info.source_years == tuple(range(2019, 2027))
+assert sercop_model.m.state == 'ready'
+assert sercop_info.training_lots == sercop_model.fit.preprocessor.training_rows
+assert sercop_info.calibration_lots == sercop_model.m.sample_count
 assert equiframe.ComparisonOptions().batch_rows > 0
 assert callable(equiframe.compare) and callable(equiframe.iter_differences)
 assert callable(equiframe.assert_equivalent) and callable(equiframe.equivalence_decision)

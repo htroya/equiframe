@@ -46,14 +46,23 @@ def test_unreviewed_readme_shape_is_rejected(mutation):
         readme_script(readme)
 
 
-def test_changed_grouped_input_cannot_pass_the_installed_readme_gate(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    ("original", "changed"),
+    [
+        ('"sales": [90, 60, 25, 50, 7]', '"sales": [40, 60, 25, 50, 7]'),
+        ("result.frame.limit(5).df()", "result.frame.limit(4).df()"),
+    ],
+)
+def test_changed_output_cannot_pass_the_installed_readme_gate(
+    tmp_path, monkeypatch, original, changed
+):
     pytest.importorskip("pyarrow")
     pytest.importorskip("pandas")
     pytest.importorskip("polars")
     pytest.importorskip("duckdb")
     readme = (ROOT / "README.en.md").read_text("utf-8")
-    assert '"sales": [90, 60, 25, 50, 7]' in readme
-    readme = readme.replace('"sales": [90, 60, 25, 50, 7]', '"sales": [40, 60, 25, 50, 7]')
+    assert readme.count(original) == 1
+    readme = readme.replace(original, changed)
     monkeypatch.chdir(tmp_path)
     with pytest.raises(AssertionError):
         exec(compile(readme_script(readme), "changed-readme-example.py", "exec"), {})

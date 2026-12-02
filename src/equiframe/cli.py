@@ -34,8 +34,10 @@ from equiframe.errors import (
     CapabilityError,
     ContractIOError,
     ContractValidationError,
+    MissingDependencyError,
 )
-from equiframe.evidence import inspect_evidence, load_json, read_pipeline
+from equiframe.evidence import describe_file, inspect_evidence, load_json, read_pipeline
+from equiframe.execution_types import ExecutionResult
 from equiframe.ingestion import IngestionSpec, ingest_file
 from equiframe.migration import (
     MigrationRequest,
@@ -46,12 +48,14 @@ from equiframe.migration import (
     read_migration,
 )
 from equiframe.pipeline import run_pipeline
-from equiframe.pipeline_types import PipelineRequest
+from equiframe.pipeline_types import PipelineInput, PipelineRequest
+from equiframe.profile_types import ProfileVector
 from equiframe.reduction import ReductionObservation, ReductionOptions, reduce_case
 from equiframe.registry import TransformationRegistry
 from equiframe.reporting import pipeline_summary, write_report
 from equiframe.serialization import contract_fingerprint, read_contract
 from equiframe.tables import ArrowInput, LocalDataSource, read_table
+from equiframe.types import ArtifactRef
 from equiframe.verification_request import ReferenceBinding, VerificationRequest
 from equiframe.verify import (
     VerificationInput,
@@ -75,6 +79,8 @@ migration_app = typer.Typer(no_args_is_help=True)
 app.add_typer(migration_app, name="migration", help="Compile, migrate and compare native ETL.")
 verify_app = typer.Typer(no_args_is_help=True)
 app.add_typer(verify_app, name="verify", help="Inspect semantic dimensions without executing ETL.")
+sercop_app = typer.Typer(no_args_is_help=True)
+app.add_typer(sercop_app, name="sercop", help="Use the bundled, calibrated SERCOP detector.")
 bundle_app = typer.Typer(no_args_is_help=True)
 app.add_typer(bundle_app, name="bundle", help="Export, import and verify portable evidence.")
 ingestion_app = typer.Typer(no_args_is_help=True)
@@ -161,6 +167,18 @@ def _dataset_load_interactive(source: Path, options: DatasetReadOptions) -> Data
     raise DatasetReadError("Too many unresolved input choices; pass explicit dataset options.")
 
 
+def _dataset_dependency_failure(target: str | None) -> None:
+    extra = {"polars": "files,polars", "duckdb": "files,duckdb"}.get(
+        (target or "").lower(), "files"
+    )
+    typer.echo("operation_failed", err=True)
+    typer.echo(
+        f'hint[optional_dependency]: Install with python -m pip install "equiframe[{extra}]".',
+        err=True,
+    )
+    raise typer.Exit(code=3)
+
+
 @dataset_app.command("load")
 def dataset_load(
     source: Path,
@@ -229,6 +247,8 @@ def dataset_load(
                 }
             )
         )
+    except MissingDependencyError:
+        _dataset_dependency_failure(target)
     except Exception as error:
         _failure(error)
     finally:
@@ -261,6 +281,8 @@ def dataset_inspect(
         )
         result = _dataset_load_interactive(source, options)
         typer.echo(json.dumps(result.info.to_dict(), ensure_ascii=True, default=str))
+    except MissingDependencyError:
+        _dataset_dependency_failure(None)
     except Exception as error:
         _failure(error)
     finally:
@@ -366,17 +388,166 @@ def verification_accept(
     )
 
 
-def _verification_command(
+@verify_app.command("assess")
+def verification_assess(
     request: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    require_execution: bool = typer.Option(False, "--require-execution"),
+    rscript: str = typer.Option("auto", help="Use bundled or system R, or specify Rscript."),
+) -> None:
+    """Apply contract rules, a pretrained volume forest and an independent R comparison."""
+    _verification_command(
+        request,
+        output,
+        reference_binding,
+        require_expected=True,
+        strict_acceptance=True,
+        require_execution=require_execution,
+        batch_rscript=rscript,
+    )
+
+
+@verify_app.command("assess-execution")
+def verification_assess_execution(
+    receipt: Path,
+    expected: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    rscript: str = typer.Option("auto", help="Use bundled or system R, or specify Rscript."),
+) -> None:
+    """Assess a completed run.json against its independently bound Arrow IPC reference."""
+    _assess_execution(receipt, expected, reference_binding, output, rscript, sercop=False)
+
+
+@sercop_app.command("model")
+def sercop_model() -> None:
+    """Validate the bundled model and print its scope and threshold."""
+    from equiframe._sercop import bundled_model
+
+    try:
+        info, bundle = bundled_model()
+    except Exception as error:
+        _failure(error)
+        return
+    typer.echo(json.dumps({**info.model_dump(mode="json"), "threshold": bundle.m.threshold}))
+
+
+@sercop_app.command("score")
+def sercop_score(profile: Path) -> None:
+    """Score a compatible ProfileVector JSON using the preinstalled forest."""
+    from equiframe._sercop import bundled_model, score_profile
+
+    try:
+        _, bundle = bundled_model()
+        decision = score_profile(bundle, load_json(ProfileVector, profile))
+    except Exception as error:
+        _failure(error)
+        return
+    typer.echo(json.dumps(decision, sort_keys=True))
+    raise typer.Exit(code=3 if decision["state"] == "not_evaluable" else 0)
+
+
+@sercop_app.command("accept")
+def sercop_accept(
+    request: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    rscript: str = typer.Option(
+        "auto",
+        help="Review discrepancies automatically, or name an Rscript to review every capture.",
+    ),
+) -> None:
+    """Review captured SERCOP ETL using the contract, bundled forest and base R."""
+    _verification_command(
+        request,
+        output,
+        reference_binding,
+        require_expected=True,
+        strict_acceptance=True,
+        require_execution=True,
+        sercop_rscript=rscript,
+    )
+
+
+@sercop_app.command("accept-execution")
+def sercop_accept_execution(
+    receipt: Path,
+    expected: Path,
+    reference_binding: Path = typer.Option(..., "--reference-binding"),
+    output: Path = typer.Option(Path("equiframe-runs")),
+    rscript: str = typer.Option(
+        "auto",
+        help="Review discrepancies automatically, or name an Rscript to review every capture.",
+    ),
+) -> None:
+    """Review an EquiFrame run.json and an independent Arrow IPC reference."""
+    _assess_execution(receipt, expected, reference_binding, output, rscript, sercop=True)
+
+
+def _assess_execution(
+    receipt: Path,
+    expected: Path,
+    reference_binding: Path,
+    output: Path,
+    rscript: str,
+    *,
+    sercop: bool,
+) -> None:
+    try:
+        execution = load_json(ExecutionResult, receipt)
+        if execution.state != "completed" or execution.output is None:
+            typer.echo("execution_receipt_unavailable: Supply a completed run.json.", err=True)
+            raise typer.Exit(code=3)
+        expected = expected.absolute()
+        identity = describe_file(expected, expected.parent)
+        request = VerificationRequest(
+            contract=execution.plan.contract,
+            plan_sha256=_execution_plan_sha256(execution),
+            snapshots=tuple(
+                PipelineInput(name=item.name, artifact=item.data) for item in execution.inputs
+            ),
+            expected=ArtifactRef(
+                schema_version="1.0",
+                uri=expected.as_uri(),
+                format="arrow",
+                media_type="application/vnd.apache.arrow.file",
+                sha256=identity.sha256,
+                size_bytes=identity.size_bytes,
+            ),
+            outputs=(PipelineInput(name="candidate", artifact=execution.output.data),),
+            executions=(("candidate", execution),),
+        )
+    except typer.Exit:
+        raise
+    except Exception as error:
+        _failure(error)
+        return
+    _verification_command(
+        request,
+        output,
+        reference_binding,
+        require_expected=True,
+        strict_acceptance=True,
+        require_execution=True,
+        sercop_rscript=rscript if sercop else None,
+        batch_rscript=None if sercop else rscript,
+    )
+
+
+def _verification_command(
+    request: Path | VerificationRequest,
     output: Path,
     reference_binding: Path | None,
     *,
     require_expected: bool,
     strict_acceptance: bool = False,
     require_execution: bool = False,
+    sercop_rscript: str | None = None,
+    batch_rscript: str | None = None,
 ) -> None:
     try:
-        document = load_json(VerificationRequest, request)
+        document = load_json(VerificationRequest, request) if isinstance(request, Path) else request
         snapshots = {item.name: item.artifact for item in document.snapshots}
         candidates: dict[str, VerificationInput] = {
             item.name: item.artifact for item in document.outputs
@@ -427,7 +598,8 @@ def _verification_command(
             require_expected=(
                 require_expected or document.require_expected or reference_binding is not None
             ),
-            require_rules=document.require_rules,
+            require_rules=document.require_rules
+            or (batch_rscript is not None and bool(document.contract.rules)),
             snapshots=snapshots,
             plan_sha256=document.plan_sha256,
             policy=document.policy,
@@ -435,6 +607,18 @@ def _verification_command(
             work_dir=output,
             acceptance=acceptance,
         )
+        if sercop_rscript is not None:
+            from equiframe._sercop import assess_capture
+
+            code, report = assess_capture(result, output, sercop_rscript)
+            typer.echo(json.dumps(report, sort_keys=True))
+            raise typer.Exit(code=code)
+        if batch_rscript is not None:
+            from equiframe._batch_assessment import assess_batch
+
+            code, report = assess_batch(result, output, batch_rscript)
+            typer.echo(json.dumps(report, sort_keys=True))
+            raise typer.Exit(code=code)
     except typer.Exit:
         raise
     except Exception as error:
