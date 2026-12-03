@@ -1,0 +1,13 @@
+# Dependencias del portal EquiFrame — VM Ubuntu 22.04 / Python 3.12
+# Instalar con:
+#   source /home/ubuntu/venv312/bin/activate
+#   pip install -r requirements.txt
+
+equiframe[pandas,polars,duckdb]==0.16.1
+fastapi==0.159.1
+uvicorn[standard]==0.54.0
+pydantic==2.14.1
+pyarrow==25.0.1
+duckdb==1.5.6
+pandas==3.1.1
+polars==1.44.2

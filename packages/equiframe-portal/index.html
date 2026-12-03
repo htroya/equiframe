@@ -314,6 +314,9 @@ tbody td.mono { font-family: ui-monospace, monospace; font-size: 12px; }
 .badge-err    { background: var(--err-bg);    color: var(--err);    }
 .badge-purple { background: var(--purple-bg); color: var(--purple); }
 .badge-blue   { background: var(--accent-bg); color: var(--accent-l); }
+.badge-green  { background: #d1fae5; color: #065f46; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge-green { background: #064e3b; color: #6ee7b7; } }
+:root[data-theme="dark"] .badge-green { background: #064e3b; color: #6ee7b7; }
 
 .charts-row {
   display: grid;
@@ -1174,11 +1177,11 @@ EQ.componentes_estado = {
 };
 </script>
 <script>
-const API_URL = '';
+const API_URL = 'https://scene-parenting-vessels-argue.trycloudflare.com/api/v1';
 const EQ_CONFIG = {
   apiUrl:     API_URL,
   useRealApi: API_URL !== '',
-  snapshotId: '20261012-v1',
+  snapshotId: '20251012',
 };
 </script>
 
@@ -1248,7 +1251,7 @@ const EQ_CONFIG = {
   <div class="container">
     <div class="section-header">
       <h1>Explorar datos SERCOP</h1>
-      <p>Corpus SERCOP–OCDS 2025 · snapshot <span id="snap-label">20261012-v1</span> · <span class="badge badge-blue">Datos sintéticos</span></p>
+      <p>Corpus SERCOP–OCDS 2025 · snapshot <span id="snap-label">20261012-v1</span> · <span id="api-mode-badge" class="badge badge-blue">Datos sintéticos</span></p>
     </div>
 
     <!-- Filtros -->
@@ -1382,7 +1385,7 @@ const EQ_CONFIG = {
           <div class="cmp-field">
             <label>Snapshot</label>
             <select id="cmp-snapshot">
-              <option value="20261012-v1">20261012-v1 · 183 891 adjudicaciones</option>
+              <option value="20251012">20251012 · 183 891 adjudicaciones SERCOP 2025</option>
             </select>
           </div>
 
@@ -1487,6 +1490,12 @@ const EQ_CONFIG = {
 
           <!-- Métricas -->
           <div class="cmp-metricas" id="cmp-metricas"></div>
+
+          <!-- Componentes R / M / R-review -->
+          <div id="cmp-componentes" hidden style="margin-bottom:16px">
+            <h3 style="margin:0 0 10px;font-size:14px;font-weight:600;color:var(--fg-2)">Desglose por componente</h3>
+            <div id="cmp-comp-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
+          </div>
 
           <!-- Error comprensible -->
           <div id="cmp-error-box" hidden class="cmp-error-box"></div>
@@ -1855,16 +1864,16 @@ const DS = {
   async indicadores(filtros = {}) {
     if (!EQ_CONFIG.useRealApi) return EQ.indicadores;
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, ...filtros });
-    return _get(`/indicadores?${q}`);
+    return _get(`/sercop/indicadores?${q}`);
   },
   async serieTemporal(filtros = {}) {
     if (!EQ_CONFIG.useRealApi) return EQ.serie_temporal;
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, ...filtros });
-    return _get(`/serie-temporal?${q}`);
+    return _get(`/sercop/serie-temporal?${q}`);
   },
   async topEntidades(limit = 10) {
     if (!EQ_CONFIG.useRealApi) return EQ.top_entidades;
-    return _get(`/entidades/top?snapshot=${EQ_CONFIG.snapshotId}&limit=${limit}`);
+    return _get(`/sercop/entidades/top?snapshot=${EQ_CONFIG.snapshotId}&limit=${limit}`);
   },
   async adjudicaciones(filtros = {}, page = 0, size = 50) {
     if (!EQ_CONFIG.useRealApi) {
@@ -1877,7 +1886,7 @@ const DS = {
       return { total: data.length, page, size, items: data.slice(page*size, page*size+size) };
     }
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, page, size, ...filtros });
-    return _get(`/adjudicaciones?${q}`);
+    return _get(`/sercop/adjudicaciones?${q}`);
   },
   async procedimientos(filtros = {}, page = 0, size = 50) {
     if (!EQ_CONFIG.useRealApi) {
@@ -1911,12 +1920,31 @@ const DS = {
 };
 
 async function _get(path) {
-  const res = await fetch(EQ_CONFIG.apiUrl + path);
+  let res;
+  try {
+    res = await fetch(EQ_CONFIG.apiUrl + path);
+  } catch (e) {
+    const isMixed = location.protocol === 'https:' && EQ_CONFIG.apiUrl.startsWith('http:');
+    if (isMixed) throw new Error('⚠️ Mixed content: el portal usa HTTPS pero la VM usa HTTP. Accede al portal por HTTP o habilita HTTPS en la VM.');
+    throw new Error(`No se pudo conectar a la API: ${e.message}`);
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail?.mensaje || `HTTP ${res.status}`);
   }
   return res.json();
+}
+
+function _actualizarBadgeApi(exito) {
+  const b = document.getElementById('api-mode-badge');
+  if (!b) return;
+  if (exito) {
+    b.textContent = 'Datos reales';
+    b.className = 'badge badge-green';
+  } else {
+    b.textContent = 'Datos sintéticos';
+    b.className = 'badge badge-blue';
+  }
 }
 
 async function _post(path, body) {
@@ -2022,12 +2050,14 @@ window.addEventListener('hashchange', () => {
 });
 
 function fmt(n) {
+  if (n == null || isNaN(n)) return '—';
   if (n >= 1e9) return (n / 1e9).toFixed(2) + ' B';
   if (n >= 1e6) return (n / 1e6).toFixed(2) + ' M';
   if (n >= 1e3) return (n / 1e3).toFixed(1) + ' K';
   return n.toLocaleString('es-EC');
 }
 function fmtUSD(n) {
+  if (n == null || isNaN(n)) return '—';
   return new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 }
 function fmtNum(n) {
@@ -2069,10 +2099,15 @@ async function initExplorar() {
     if (el) el.addEventListener('change', aplicarFiltros);
   });
 
+  let apiOk = !EQ_CONFIG.useRealApi;
   try {
     const ind = await DS.indicadores();
     renderKPIs(ind);
-  } catch (e) { _mostrarError(e.message); }
+    if (EQ_CONFIG.useRealApi) apiOk = true;
+  } catch (e) {
+    _mostrarError(e.message);
+  }
+  _actualizarBadgeApi(apiOk);
 
   await renderCharts();
   await aplicarFiltros();
@@ -2150,7 +2185,7 @@ function renderKPIs(ind) {
     <div class="kpi kpi-green">
       <span class="kpi-icon">💰</span>
       <div class="kpi-label">Monto total</div>
-      <div class="kpi-value">${fmt(ind.monto_total_usd)}</div>
+      <div class="kpi-value">${fmt(ind.monto_total ?? ind.monto_total_usd)}</div>
       <div class="kpi-sub">Dólares USD</div>
     </div>
     <div class="kpi kpi-purple">
@@ -2445,6 +2480,44 @@ function renderResultadoComparacion(r) {
     metricas.innerHTML = '';
   }
 
+  // ── Componentes R / M / R-review ─────────────────────────────────────────
+  const compSection = document.getElementById('cmp-componentes');
+  const compGrid    = document.getElementById('cmp-comp-grid');
+  if (r.componentes) {
+    const _COMP = {
+      R:        { nombre: 'Reglas (R)',      desc: 'Verificaciones de contrato deterministas' },
+      M:        { nombre: 'Isolation F. (M)', desc: 'Requiere perfiles de benchmark' },
+      R_review: { nombre: 'R-review',         desc: 'Revisión independiente con R base' },
+    };
+    compGrid.innerHTML = Object.entries(r.componentes).map(([key, c]) => {
+      const meta = _COMP[key] || { nombre: key, desc: '' };
+      let cls = 'cmp-banner-partial';
+      let dot = '◑';
+      if (c.estado === 'EQUIVALENTE' || c.estado === 'SIN_ALERTA') { cls = 'cmp-banner-ok';   dot = '✓'; }
+      else if (c.estado === 'DIVERGENCIA' || c.estado === 'ALERTA') { cls = 'cmp-banner-warn'; dot = '!'; }
+      else if (c.estado === 'NO_DISPONIBLE' || c.estado === 'NO_EVALUADO') { cls = 'cmp-banner-partial'; dot = '—'; }
+      let extra = '';
+      if (key === 'R' && c.violaciones !== undefined)
+        extra = `<div style="font-size:11px;margin-top:4px;color:var(--fg-3)">${c.violaciones} violacion(es) contrato</div>`;
+      if (key === 'R_review' && c.r_version)
+        extra = `<div style="font-size:11px;margin-top:4px;color:var(--fg-3)">R ${c.r_version}</div>`;
+      if (!c.disponible && c.razon)
+        extra = `<div style="font-size:11px;margin-top:4px;color:var(--fg-3)">${c.razon.slice(0,60)}</div>`;
+      return `<div class="cmp-banner ${cls}" style="flex-direction:column;gap:4px;padding:12px 14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px;font-weight:900">${dot}</span>
+          <strong style="font-size:13px">${meta.nombre}</strong>
+        </div>
+        <div style="font-size:12px;color:var(--fg-2)">${c.estado}</div>
+        <div style="font-size:11px;color:var(--fg-3)">${meta.desc}</div>
+        ${extra}
+      </div>`;
+    }).join('');
+    compSection.hidden = false;
+  } else {
+    compSection.hidden = true;
+  }
+
   const errBox = document.getElementById('cmp-error-box');
   if (r.error) {
     const msgs = {
@@ -2479,8 +2552,8 @@ function renderResultadoComparacion(r) {
         <td class="mono">${d.clave}</td>
         <td class="mono">${d.campo}</td>
         <td><span class="badge ${d.tipo === 'cardinalidad' ? 'badge-err' : d.tipo === 'precision' ? 'badge-warn' : 'badge-purple'}">${d.tipo}</span></td>
-        <td style="color:var(--ok)">${d.origen}</td>
-        <td style="color:var(--err)">${d.destino}</td>
+        <td style="color:var(--ok)">${d.origen || d.mensaje || '—'}</td>
+        <td style="color:var(--err)">${d.destino || '—'}</td>
       </tr>`).join('');
   } else {
     diffsSection.hidden = true;
@@ -2493,7 +2566,8 @@ function renderResultadoComparacion(r) {
       <span>snapshot: <code>${r.snapshot || EQ_CONFIG.snapshotId}</code></span>
       ${r.pareja  ? `<span>pareja: <code>${r.pareja}</code></span>` : ''}
       ${r.familia ? `<span>familia: <code>${r.familia}</code></span>` : ''}
-      ${r.fecha   ? `<span>fecha: <code>${r.fecha}</code></span>` : ''}`;
+      ${r.fecha   ? `<span>fecha: <code>${r.fecha}</code></span>` : ''}
+      ${r.equiframe_version ? `<span>EquiFrame: <code>v${r.equiframe_version}</code></span>` : ''}`;
   } else {
     trace.innerHTML = '';
   }

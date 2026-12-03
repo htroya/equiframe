@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "equiframe-data"))
 
 from api.config import API_PREFIX, ALLOWED_ORIGINS, DW_FILE  # noqa: E402
-from api.routers import sercop, demos                         # noqa: E402
+from api.routers import sercop, demos, comparar               # noqa: E402
 
 app = FastAPI(
     title="EquiFrame Portal API",
@@ -26,12 +26,13 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
-app.include_router(sercop.router, prefix=API_PREFIX)
-app.include_router(demos.router,  prefix=API_PREFIX)
+app.include_router(sercop.router,    prefix=API_PREFIX)
+app.include_router(demos.router,     prefix=API_PREFIX)
+app.include_router(comparar.router,  prefix=API_PREFIX)
 
 
 @app.get("/")
