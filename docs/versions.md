@@ -5,6 +5,7 @@ also ships a copy of its handbook under `equiframe/docs/`.
 
 | Version | Handbook at the source tag | Release information |
 | --- | --- | --- |
+| 0.16.2 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.2/docs/index.md) | [PyPI core](https://pypi.org/project/equiframe/0.16.2/) |
 | 0.16.1 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.1/docs/index.md) | [Maintenance release](https://github.com/htroya/equiframe/releases/tag/v0.16.1) |
 | 0.16.0 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.0/docs/index.md) | [Hybrid ETL assessment](hybrid-assessment.md) |
 | 0.15.8 | [Manual](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) | [ETL and CI](first-acceptance-0.15.8.md) |

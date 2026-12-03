@@ -493,12 +493,12 @@ SCHEMA_INVENTORY = (
     (
         "detector-bundle-1.0.schema.json",
         "stable",
-        "abe84908fb6cbcfe0843d4488800e4e1832aff4decf1b6285fb6cac66a161ab5",
+        "604064b4f4ec5ae110a2209343ddac10ad6b150298594cee503de0bcdd64c560",
     ),
     (
         "detector-fit-1.0.schema.json",
         "stable",
-        "72022fec9a1223c934757176e0a9eec69feb7d6ea7d84e4ffda2806f186f810a",
+        "91c8fc96896aad1f92cdbb41568a0526bc45f396e8d5073d62038575f2a10c00",
     ),
     (
         "detector-score-result-1.0.schema.json",
@@ -673,7 +673,7 @@ SCHEMA_INVENTORY = (
     (
         "r-review-options-1.0.schema.json",
         "stable",
-        "e58898a62bfd4e521b5f449b0759791469d918b78e95ab08cba6a765f0070c02",
+        "fb88a6cb23ab8142aaa39b9f8fafaee1fe04d6bc939519c745150c04d82337fc",
     ),
     (
         "r-review-result-1.0.schema.json",

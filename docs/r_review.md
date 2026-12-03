@@ -20,10 +20,10 @@ calibración o inferencia de los detectores.
 
 ## Uso después de reglas e Isolation Forest
 
-R debe estar instalado por el usuario y `Rscript` debe estar en `PATH`, o se
-debe indicar su ejecutable. EquiFrame no instala R ni paquetes R. Sólo necesita
-base R. Los ejemplos siguientes describen llamadas de uso; no son ejecuciones
-ni resultados de validación.
+El modo predeterminado usa el R incluido en Windows x64 y Linux x64 con glibc.
+Cuando esa distribución está indisponible, busca `Rscript` en `PATH`. Para
+seleccionar otra instalación, indica su ejecutable en `RReviewOptions`.
+El revisor utiliza base R. Los ejemplos siguientes muestran llamadas de uso.
 
 ```python
 import equiframe as ef
@@ -42,7 +42,7 @@ final = ef.finalize_execution_with_r(
     profile,
     detection,
     comparison=python_comparison,
-    options=ef.RReviewOptions(rscript="Rscript", timeout_seconds=30.0),
+    options=ef.RReviewOptions(timeout_seconds=30.0),
 )
 
 # Consultar los componentes y su disponibilidad de forma explícita.

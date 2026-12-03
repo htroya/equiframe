@@ -2,8 +2,8 @@
 
 [Handbook](index.md) · [Recipes](recipes.md) · [Semantics](semantics.md)
 
-This guide uses the published **0.16.1** artifacts and synthetic local data.
-See the [release notes](https://github.com/htroya/equiframe/releases/tag/v0.16.1)
+This guide uses the published **0.16.2** artifacts and synthetic local data.
+See the [release notes](https://github.com/htroya/equiframe/releases/tag/v0.16.2)
 for the wheel and source archive SHA-256 hashes.
 It works outside a source checkout. The supported range is Python 3.10–3.13;
 use the exact interpreter/platform dependency closure reviewed for your artifact.
@@ -11,21 +11,21 @@ The first-use builder produces a separate hash lock for the selected minor.
 Metadata admission is not a claim of support for every platform. See
 [compatibility](compatibility.md).
 
-## 1. Install 0.16.1 in a clean environment
+## 1. Install 0.16.2 in a clean environment
 
 Create the environment outside the source checkout.
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install "equiframe==0.16.1"
+python -m pip install "equiframe==0.16.2"
 python -m pip check
 ```
 
 The commands below demonstrate the optional [offline wheelhouse](installed-private.md)
 route. For an offline delivery, obtain:
 
-- `equiframe-0.16.1-py3-none-any.whl`
+- `equiframe-0.16.2-py3-none-any.whl`
 - A receipt identifying its commit and expected SHA-256, received through a
   channel you trust independently of the artifact
 - A wheelhouse containing the reviewed runtime dependency wheels for your
@@ -36,7 +36,7 @@ same untrusted archive cannot authenticate its sender. Check the supplied wheel
 against the separate receipt before installing. For example, from its directory:
 
 ```bash
-python3.12 -c "from pathlib import Path; import hashlib; p=Path('equiframe-0.16.1-py3-none-any.whl'); print(hashlib.sha256(p.read_bytes()).hexdigest())"
+python3.12 -c "from pathlib import Path; import hashlib; p=Path('equiframe-0.16.2-py3-none-any.whl'); print(hashlib.sha256(p.read_bytes()).hexdigest())"
 ```
 
 Compare the printed value with the receipt. Stop on a mismatch. Do not copy the
@@ -51,7 +51,7 @@ mkdir equiframe-consumer
 cd equiframe-consumer
 python3.12 -m venv .venv
 . .venv/bin/activate
-WHEEL=/absolute/path/equiframe-0.16.1-py3-none-any.whl
+WHEEL=/absolute/path/equiframe-0.16.2-py3-none-any.whl
 WHEELHOUSE=/absolute/path/reviewed-wheelhouse
 python -m pip install --no-index --find-links "$WHEELHOUSE" "$WHEEL"
 python -m pip check

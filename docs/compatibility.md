@@ -157,9 +157,9 @@ Missing extras fail explicitly with a diagnostic identifying the dependency.
 `files` supplies local file readers and the initial Pandas DataFrame. Select the
 `polars` or `duckdb` extra as well when that engine is the conversion target.
 `equiframe doctor --extra files` checks installed dependency metadata without
-loading a dataset. The standalone language-R reviewer accepts a user-selected
-`Rscript`. The SERCOP workflow uses the bundled base R on Windows and Linux x64
-with glibc. Each completed review records the actual R version.
+loading a dataset. Automatic language-R review uses bundled base R on Windows
+x64 and Linux x64 with glibc. The standalone reviewer also accepts an explicit
+`Rscript`. Each completed review records the actual R version.
 
 File loading and language-R review were introduced on 26 October and exercised
 in the implementation runs above. Their stabilization commits to the admitted

@@ -1,3 +1,9 @@
+## 0.16.2 - Public beta
+
+- Pair the benchmark with EquiFrame 0.16.2 and accept that producer identity
+  in generated benchmark schemas. Preserve the recorded identities of earlier
+  runs, protocols and frozen models.
+
 ## 0.16.1 - Paired maintenance release
 
 - Pair with the core 0.16.1 verification update. Admit both 0.16.0 and 0.16.1

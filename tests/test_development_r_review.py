@@ -9,6 +9,7 @@ import pyarrow as pa
 import pytest
 
 import equiframe as ef
+from equiframe._bundled_r import _platform
 from equiframe.comparison_types import ComparisonPolicy
 from equiframe.diff_contracts import infer_diff_contract
 from equiframe.r_review import RReviewOptions, review_with_r
@@ -16,6 +17,25 @@ from equiframe.r_review import RReviewOptions, review_with_r
 
 def declaration():
     return infer_diff_contract(pa.schema([("value", pa.int64())]))
+
+
+def test_default_review_uses_bundled_r_without_system_rscript(monkeypatch):
+    try:
+        _platform()
+    except ef.CapabilityError:
+        pytest.skip("no bundled R distribution for this platform")
+
+    system_which = shutil.which
+    monkeypatch.setattr(
+        shutil,
+        "which",
+        lambda executable: None if executable == "Rscript" else system_which(executable),
+    )
+    table = pa.table({"value": [1, 2]})
+    review = review_with_r(table, table, contract=declaration())
+    assert review.complete, review.reason
+    assert review.state == "equivalent"
+    assert review.r_version and "4.6.2" in review.r_version
 
 
 def test_missing_r_is_not_evaluable_instead_of_equivalent():

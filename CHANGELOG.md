@@ -1,3 +1,14 @@
+## 0.16.2 - Public beta
+
+- Bundle the pretrained general ETL volume model and the SERCOP model.
+  The general model uses 128 trees, 24,576 synthetic training profiles and
+  8,192 calibration profiles.
+- Use bundled R 4.6.2 by default on Windows x64 and Linux x64 with glibc,
+  including the Python review API. Require an independent R confirmation in
+  SERCOP acceptance, including cases where the forest and comparison agree.
+- Support an explicitly authorized positional-index policy in bound ETL
+  assessments and exercise all six native migration directions.
+
 ## 0.16.1 - Missing verification captures
 
 - Report absent required captures as not evaluable (exit 3), identifying the

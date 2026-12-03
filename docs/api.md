@@ -576,8 +576,10 @@ Its interface and explicit unavailable/error states belong to the stable
 [compatibility contract](compatibility.md); its admitted type/policy subset
 remains narrower than arbitrary comparison contracts.
 
-`RReviewOptions` configures a local, user-installed `Rscript`, cooperative
-timeout and capture/transport budgets. `RReviewResult` exposes `.state`,
+`RReviewOptions` selects the bundled R runtime by default on Windows x64 and
+Linux x64 with glibc. Automatic selection can fall back to `Rscript` on PATH.
+Callers can select an executable and set timeout and capture/transport budgets.
+`RReviewResult` exposes `.state`,
 `.complete`, `.reason`, row accounting, source/specification/transport hashes
 and the observed R version. Missing R, unsupported policy, cancellation, timeout
 and technical failure produce `not_evaluable`; invalid API options/contracts

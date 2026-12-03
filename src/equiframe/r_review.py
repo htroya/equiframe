@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import time
 from collections.abc import Iterable, Iterator
+from contextlib import suppress
 from importlib.resources import as_file, files
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Literal
@@ -23,6 +24,7 @@ from pydantic import Field, model_validator
 from typing_extensions import Self
 
 from equiframe._base import FrozenModel, NonNegativeInt, PositiveInt, Text, _ExplicitOutcome
+from equiframe._bundled_r import BundledR, bundled_r
 from equiframe._diff_capture import DiffCaptureOptions, capture_native
 from equiframe.comparison import comparison_fingerprint
 from equiframe.comparison_types import ComparisonResult, ComparisonSpec
@@ -47,17 +49,15 @@ from equiframe.types import ArtifactRef, ComparisonState, Sha256
 if TYPE_CHECKING:
     import pyarrow as pa
 
-    from equiframe._bundled_r import BundledR
-
 
 class RReviewOptions(FrozenModel):
-    """Explicit local executable and cooperative capture/process budgets.
+    """Automatic bundled R or explicit executable and cooperative budgets.
 
-    R must already be installed. This API never installs R or any R package.
+    Auto uses bundled R when available and can fall back to system Rscript.
     Byte limits cover captures and the generated transport, not hard process RSS.
     """
 
-    rscript: Text = "Rscript"
+    rscript: Text = "auto"
     timeout_seconds: Annotated[float, Field(gt=0)] = 30.0
     max_rows: PositiveInt = 100_000
     max_bytes: PositiveInt = 64 * 1024 * 1024
@@ -404,7 +404,15 @@ def _review_with_r(
     try:
         check()
         _admit(spec)
-        executable = shutil.which(checked.rscript)
+        rscript = checked.rscript
+        if rscript == "auto":
+            rscript = "Rscript"
+            if runtime is None:
+                with suppress(CapabilityError):
+                    runtime = bundled_r()
+        if runtime is not None:
+            rscript = str(runtime.executable)
+        executable = shutil.which(rscript)
         if executable is None:
             raise CapabilityError("rscript_unavailable")
         schema = spec.contract.output.schema_spec
