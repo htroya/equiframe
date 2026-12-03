@@ -8,7 +8,7 @@ dependencies. Run these commands with the Python of that environment, outside
 the source checkout. On Windows, replace `python` with `.venv\Scripts\python.exe`;
 on Linux use `.venv/bin/python`. Activation is optional.
 
-For local tests of the **0.16.0** candidate, select the wheel and dependency
+For local tests of the **0.16.1** candidate, select the wheel and dependency
 closure identified by its candidate receipt before running the same role
 commands.
 

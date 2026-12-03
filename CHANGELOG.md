@@ -1,3 +1,10 @@
+## 0.16.1 - Missing verification captures
+
+- Report absent required captures as not evaluable (exit 3), identifying the
+  logical input or output to restore. Keep the publication gate closed for
+  missing captures, changed bytes and confirmed differences.
+- Pair the benchmark at 0.16.1 and keep previously published model bytes.
+
 ## 0.16.0 - Hybrid ETL assessment and grouped profile 1.2
 
 - Add `verify assess` and `verify assess-execution` for declared ETL, combining

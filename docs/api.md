@@ -459,7 +459,7 @@ scope. Use `--require-execution` when the job also requires captured completed
 executions for every candidate. The plan in each captured execution must
 match the plan fingerprint supplied in the binding.
 
-The SDK change proposed after 0.16.0 reports a missing input or output capture
+EquiFrame 0.16.1 reports a missing input or output capture
 as `not_evaluable` with exit 3 in `sercop accept-execution` and
 `verify assess-execution`. The JSON integrity reason identifies the capture to
 restore. A capture with changed bytes or a confirmed difference still returns

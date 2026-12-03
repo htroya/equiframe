@@ -2,7 +2,7 @@
 
 [Handbook](index.md) · [Upgrading](upgrading.md) · [Dependencies](dependencies.md)
 
-## Current release evidence
+## 0.16.0 release evidence
 
 **0.16.0 is available as public Beta.** The
 [release notes](https://github.com/htroya/equiframe/releases/tag/v0.16.0)
