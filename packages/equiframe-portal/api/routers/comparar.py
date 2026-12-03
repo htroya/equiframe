@@ -19,7 +19,9 @@ import polars as pl
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+import pyarrow as pa
 import equiframe as ef
+from equiframe.contracts import ColumnSpec, NullPolicy, StringType
 from equiframe.r_review import RReviewOptions as _RReviewOptions
 
 from api.config import DW_FILE, SNAPSHOT_ID  # noqa: E402
@@ -147,11 +149,23 @@ def _run_comparison(pareja: str, familia: str, muestra: int, snapshot: str) -> d
 
     # Comparar con EquiFrame
     with tempfile.TemporaryDirectory(prefix="ef-cmp-") as work_dir:
-        result = ef.diff(
-            left, right,
-            keys=keys,
-            work_dir=Path(work_dir),
-        )
+        try:
+            result = ef.diff(left, right, keys=keys, work_dir=Path(work_dir))
+        except ef.CapabilityError as cap_err:
+            if "null-only" not in str(cap_err):
+                raise
+            # Columna(s) completamente nulas: inferir contrato con ColumnSpec explícito
+            ref = left if isinstance(left, pd.DataFrame) else left.to_pandas()
+            arrow_schema = pa.Schema.from_pandas(ref).remove_metadata()
+            null_cols = [f.name for f in arrow_schema if pa.types.is_null(f.type)]
+            np_null = NullPolicy(representations=("null",))
+            overrides = [
+                ColumnSpec(name=c, logical_type=StringType(), nullable=True, null_policy=np_null)
+                for c in null_cols
+                if c not in keys
+            ]
+            contract = ef.infer_diff_contract(arrow_schema, keys=keys, column_overrides=overrides)
+            result = ef.diff(left, right, contract=contract, work_dir=Path(work_dir))
 
         state       = result.state           # "equivalent" | "different" | "not_evaluable"
         counts      = result.counts
