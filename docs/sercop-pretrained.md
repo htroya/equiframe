@@ -36,8 +36,8 @@ Usa el contrato incluido, los recibos completos de la ejecución y una referenci
 independiente del mismo lote. El contrato agrega las adjudicaciones en centavos
 por comprador y moneda después del filtro de importe mínimo. La revisión R vuelve
 a comparar los artefactos observados contra esa referencia con una implementación
-independiente cuando el bosque y la comparación exacta discrepan o falta una
-evaluación. El informe conserva el veredicto contractual, la puntuación y el
+independiente después de evaluar el perfil con el bosque. La comprobación en R
+se ejecuta también cuando ambos componentes coinciden. El informe conserva el veredicto contractual, la puntuación y el
 umbral del bosque, el dictamen de R y el caso aplicado a la corrida.
 
 En 0.15.8, el perfil agrupado de SERCOP excluye las filas de entrada con importe
@@ -64,7 +64,7 @@ de contrastar la salida con la referencia, Isolation Forest y R.
 
 | Resultado | Código |
 | --- | ---: |
-| Contrato aprobado y bosque sin alerta, o alerta confirmada como falsa por R | `0` |
+| Equivalencia confirmada por ambos cotejos y estado evaluable del bosque | `0` |
 | Diferencia detectada por el contrato | `1` |
 | Solicitud o configuración inválida | `2` |
 | Alerta sin confirmación, desacuerdo o evidencia insuficiente para aprobar | `3` |

@@ -40,6 +40,60 @@ def reconcile(records: list[dict[str, Any]], method: str, claimed: dict[str, Any
             raise ValueError("Metric denominator or value disagrees")
 
 
+def primary_exact_counts(native: list[dict[str, Any]]) -> dict[str, Any]:
+    """Account for exact comparison separately from the rules and detector scores."""
+    engines = {"pandas", "polars", "duckdb"}
+    cases: dict[int, dict[str, tuple[Any, ...]]] = {}
+    basis: set[str] = set()
+    for record in native:
+        if record["split"] != "test":
+            continue
+        observations = cases.setdefault(record["index"], {})
+        engine = record["engine"]
+        if engine not in engines or engine in observations:
+            raise ValueError("Missing or repeated native engine observation")
+        actual, expected = record["actual_sha256"], record["expected_sha256"]
+        different = actual != expected
+        if "comparison_state" in record or "comparison_complete" in record:
+            if record["comparison_complete"] is not True or record["comparison_state"] != (
+                "different" if different else "equivalent"
+            ):
+                raise ValueError("Recorded comparison is incomplete or disagrees")
+            basis.add("recorded_comparison")
+        else:
+            # The frozen runner aborts before writing the record if its complete
+            # comparison disagrees with the independent expected output.
+            basis.add("frozen_runner_and_output_digests")
+        label = record["kind"] != "normal"
+        if record["divergent"] is not label or different != label:
+            raise ValueError("Native output disagrees with the declared fault or expectation")
+        observations[engine] = (label, record["source_sha256"], actual, expected)
+
+    if len(cases) != 1024 or len(basis) != 1:
+        raise ValueError("Incomplete or inconsistent main test comparison evidence")
+    faults = 0
+    sources: set[str] = set()
+    for observations in cases.values():
+        if observations.keys() != engines or len(set(observations.values())) != 1:
+            raise ValueError("The three engines must cover and agree on each test case")
+        label, source, _, _ = observations["pandas"]
+        sources.add(source)
+        faults += int(label)
+    if faults != 512 or len(sources) != len(cases):
+        raise ValueError("Unexpected fault balance or repeated main test source")
+    return {
+        "basis": next(iter(basis)),
+        "cases": len(cases),
+        "native_executions": len(cases) * len(engines),
+        "tp": faults,
+        "fn": 0,
+        "tn": len(cases) - faults,
+        "fp": 0,
+        "recall": 1.0,
+        "false_positive_rate": 0.0,
+    }
+
+
 def verify_primary(
     primary: Path,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -128,6 +182,7 @@ def verify(primary: Path, severity: Path) -> dict[str, Any]:
     return {
         "passed": True,
         "primary_unique_test_cases": 1152,
+        "primary_exact_comparison": primary_exact_counts(native),
         "severity_source_groups": 64,
         "scored_rows_reconciled": len(rows) + len(extra_rows),
         "actual_forest_traces": 10,
@@ -151,6 +206,7 @@ def main() -> None:
             "passed": True,
             "primary_unique_test_cases": report["unique_test_cases"],
             "primary_native_executions": len(native),
+            "primary_exact_comparison": primary_exact_counts(native),
             "scored_rows_reconciled": len(rows),
         }
     print(json.dumps(result, indent=2))

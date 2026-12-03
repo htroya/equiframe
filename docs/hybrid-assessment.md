@@ -8,6 +8,17 @@ Para un `run.json` completo
 con la política de comparación predeterminada, se puede pasar directamente
 el recibo y la referencia Arrow IPC.
 
+Una migración de un plan tabular puede usar `verify assess` para evaluar el
+recibo de cada motor. Si un índice de Pandas representa posiciones de trabajo
+y la identidad consta en las columnas del contrato, declara `index="ignore"`
+con su justificación en la solicitud. La referencia debe fijar la huella de
+esa política. La comparación conserva la captura del índice como evidencia
+y exige tipos físicos exactos para las columnas evaluadas. Para convertir un
+archivo o cambiar un conjunto de datos de motor, usa la
+[API de lectura y conversión](lectura-conversion.md). Los
+[planes relacionales](migration-ir.md) ejecutan las operaciones de ETL en los
+motores seleccionados.
+
 ```shell
 equiframe verify assess request.json --reference-binding binding.json --require-execution --output evidence
 equiframe verify assess-execution run.json expected.arrow --reference-binding binding.json --output evidence
@@ -27,9 +38,10 @@ acepta los modos `assess` y `assess-execution` y exige código `0` y `publishabl
 
 - El bosque genérico utiliza `log(1 + filas de salida)` y la razón entre las
   filas de salida y la suma de las filas de las capturas de entrada. Registra
-  cuándo el denominador es cero o no existe. El ajuste empleó 384 cargas
-  sintéticas y la calibración otras 192, con semillas independientes y un
-  nivel nominal de 0,10. El modelo y su huella se incluyen como JSON y la
+  cuándo el denominador es cero o no existe. El ajuste usa 24.576 perfiles
+  sintéticos y la calibración otros 8.192. El generador representa los volúmenes
+  de copias, filtros, agregaciones y uniones, con semillas distintas y un nivel
+  de calibración nominal de 0,10. El modelo de 128 árboles y su huella se incluyen como JSON y la
   inferencia funciona sin scikit-learn. El [generador](../tools/train_volume_detector.py)
   documenta las distribuciones y las semillas.
 - Una salida vacía puede recibir un puntaje mediante el número de filas, aun

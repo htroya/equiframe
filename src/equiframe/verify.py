@@ -115,8 +115,8 @@ def _reference_policy_matches(
 
 
 def _validate_exact_policy(contract: Contract, policy: ComparisonPolicy) -> None:
-    if policy.physical_types != "exact" or policy.index != "reject":
-        raise ValueError("acceptance requires exact physical types and explicit index columns")
+    if policy.physical_types != "exact":
+        raise ValueError("acceptance requires exact physical types")
     for table in (*contract.inputs, contract.output):
         for column in table.schema_spec.columns:
             numeric = column.numeric_policy

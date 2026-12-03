@@ -170,13 +170,15 @@ def test_unavailable_verification_is_never_a_pass(tmp_path, fault):
 @pytest.mark.parametrize(
     "fault,forest,r_state,exit_code,case",
     [
-        ("", "no_alert", None, 0, "equivalent"),
-        ("one_cent", "alert", None, 1, "difference_detected"),
+        ("", "no_alert", "equivalent", 0, "equivalent"),
+        ("one_cent", "alert", "different", 1, "difference_detected"),
         ("", "alert", "equivalent", 0, "false_alarm_confirmed"),
         ("one_cent", "no_alert", "different", 1, "miss_confirmed"),
         ("", "alert", "different", 3, "comparators_disagree"),
         ("", "alert", "not_evaluable", 3, "r_confirmation_unavailable"),
+        ("", "no_alert", "not_evaluable", 3, "r_confirmation_unavailable"),
         ("one_cent", "no_alert", "not_evaluable", 1, "r_confirmation_unavailable"),
+        ("one_cent", "alert", "not_evaluable", 1, "r_confirmation_unavailable"),
         ("", "not_evaluable", "equivalent", 3, "isolation_forest_unavailable"),
     ],
 )
@@ -187,7 +189,7 @@ def test_acceptance_reconciles_forest_with_independent_evidence(
 
     def review(*args, **kwargs):
         calls.append((args, kwargs))
-        return {"state": r_state}
+        return {"state": r_state, "complete": r_state != "not_evaluable"}
 
     monkeypatch.setattr(_sercop, "score_profile", lambda *_: {"state": forest})
     monkeypatch.setattr(_sercop, "_review_capture_with_r", review)
@@ -195,8 +197,8 @@ def test_acceptance_reconciles_forest_with_independent_evidence(
     assert code == exit_code and report["publishable"] == (exit_code == 0)
     assert report["isolation_forest"]["candidate"]["state"] == forest
     assert report["cases"]["candidate"]["state"] == case
-    assert report["r_review"]["candidate"]["state"] == (r_state or "not_requested")
-    assert len(calls) == (0 if r_state is None else 1)
+    assert report["r_review"]["candidate"]["state"] == r_state
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(

@@ -74,12 +74,12 @@ def _case(exact_state: str, forest_state: object, r_state: object) -> tuple[str,
         return "comparators_disagree", True
     if forest_state not in ("alert", "no_alert"):
         return "isolation_forest_unavailable", True
+    if r_state != exact_state:
+        return "r_confirmation_unavailable", True
     if exact_state == "equivalent" and forest_state == "no_alert":
         return "equivalent", False
     if exact_state == "different" and forest_state == "alert":
         return "difference_detected", False
-    if r_state != exact_state:
-        return "r_confirmation_unavailable", True
     if exact_state == "equivalent":
         return "false_alarm_confirmed", False
     return "miss_confirmed", False
@@ -187,22 +187,15 @@ def assess_capture(
             continue
         exact_state = comparison.state if comparison.complete else "not_evaluable"
         forest_state = scored[name]["state"]
-        agreement = (exact_state, forest_state) in (
-            ("equivalent", "no_alert"),
-            ("different", "alert"),
-        )
-        if agreement and rscript == "auto":
-            reviewed[name] = {"state": "not_requested", "reason": "contract_and_model_agree"}
-        else:
-            try:
-                reviewed[name] = _review_capture_with_r(comparison, rscript)
-            except CapabilityError as error:
-                reviewed[name] = unavailable(str(error))
-            except (OSError, ValueError, EquiFrameError):
-                reviewed[name] = unavailable("r_review_failed")
-        case, needs_review = _case(exact_state, forest_state, reviewed[name]["state"])
-        if rscript != "auto" and reviewed[name]["state"] not in ("equivalent", "different"):
-            case, needs_review = "r_confirmation_unavailable", True
+        try:
+            review = _review_capture_with_r(comparison, rscript)
+        except CapabilityError as error:
+            review = unavailable(str(error))
+        except (OSError, ValueError, EquiFrameError):
+            review = unavailable("r_review_failed")
+        reviewed[name] = review
+        r_state = review["state"] if review.get("complete") is True else "not_evaluable"
+        case, needs_review = _case(exact_state, forest_state, r_state)
         cases[name] = {"state": case, "review_required": needs_review}
 
     # Verification orders input and output self-comparisons by their captured artifacts.

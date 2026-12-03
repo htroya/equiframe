@@ -23,7 +23,7 @@ from equiframe.r_review import RReviewOptions, _review_with_r
 from equiframe.verify import verification_summary
 from equiframe.verify_types import VerificationResult
 
-MODEL_ID = "batch-volume-synthetic-1"
+MODEL_ID = "batch-volume-synthetic-2"
 VOLUME_SPEC = ProfileSpec(
     family="aggregations",
     features=(

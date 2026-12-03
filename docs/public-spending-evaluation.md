@@ -86,6 +86,25 @@ El denominador es de 512 salidas incorrectas y 512 correctas.
 | H, perfil 1.1 | 400 | 112 | 14 | 78,13 % | 2,73 % |
 | M, perfil 1.2 | 146 | 366 | 17 | 28,52 % | 3,32 % |
 | H, perfil 1.2 | 396 | 116 | 17 | 77,34 % | 3,32 % |
+| Cotejo completo por comprador y moneda | 512 | 0 | 0 | 100 % | 0,00 % |
+
+En cada uno de los tres motores, la comparación de contenido comprobó los
+1.024 casos principales contra el esperado independiente. La ejecución se
+interrumpía si el cotejo quedaba incompleto o si su dictamen discrepaba del
+esperado. El verificador del archivo reconstruye estos conteos a partir de los
+registros nativos, los dictámenes de divergencia y las huellas de las salidas.
+Los valores completos se comprobaron durante la ejecución original.
+
+La R de «R global» identifica el conjunto de reglas parciales. La prueba
+principal calculó H con esas reglas e Isolation Forest. La confirmación en el
+lenguaje R se puede ejecutar como prueba aparte con `spending_r_confirmation.py`
+sobre una exportación identificada mediante sus dos huellas SHA-256. El programa
+ejecuta 24 fragmentos correctos y 24 con fallos controlados en Pandas, Polars y
+DuckDB, y exige que el cotejo exacto y R coincidan para cada observación.
+El 3 de diciembre de 2026, la comprobación con EquiFrame 0.16.1 y R 4.6.2 en
+Windows detectó los 24 fallos y confirmó las 24 salidas correctas en cada motor.
+La exportación pública de ese día tiene huellas distintas a las del ensayo
+congelado. Los 48 casos y sus 144 ejecuciones se contabilizan por separado.
 
 MAD tuvo umbral de calibración infinito y cobertura cero: se conserva como
 **no evaluable**, sin convertir sus ausencias en aciertos. En los 128 casos

@@ -57,8 +57,10 @@ FAULTS = ("drop_group", "scale_group", "redistribute", "one_cent")
 ENGINES = ("pandas", "polars", "duckdb")
 
 
-def cohort(csv_dir: Path) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
-    for filename, expected in FILES.items():
+def cohort(
+    csv_dir: Path, *, expected_hashes: dict[str, str] | None = None
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    for filename, expected in (FILES if expected_hashes is None else expected_hashes).items():
         if hashlib.sha256((csv_dir / filename).read_bytes()).hexdigest() != expected:
             raise ValueError("Source differs from the identified public snapshot: " + filename)
     publications = {}
@@ -334,6 +336,8 @@ def execute_case(
     folder: Path,
     profile: bool,
     versions: tuple[Version, ...] = VERSIONS,
+    *,
+    confirm_in_r: bool = False,
 ) -> tuple[dict[str, Any], dict[str, ef.ProfileVector]]:
     source = case["source"]
     contract, _ = specifications("1.1")
@@ -426,11 +430,29 @@ def execute_case(
         output_rows=len(actual),
         actual_sha256=digest(canonical(actual)),
         expected_sha256=digest(canonical(gold)),
+        comparison_state=comparison.state,
+        comparison_complete=comparison.complete,
         execution_seconds=execution_seconds,
         oracle_seconds=oracle_seconds,
         comparison_seconds=comparison_seconds,
         rule_seconds=rule_seconds,
     )
+    if confirm_in_r:
+        from equiframe._bundled_r import bundled_r
+        from equiframe.r_review import RReviewOptions, _review_with_r
+
+        if comparison.left is None or comparison.right is None:
+            raise RuntimeError("R confirmation requires both retained observations")
+        runtime = bundled_r()
+        review = _review_with_r(
+            comparison.left.data,
+            comparison.right.data,
+            contract=comparison.spec,
+            comparison=comparison,
+            options=RReviewOptions(rscript=str(runtime.executable)),
+            runtime=runtime,
+        )
+        record["r_review"] = review.model_dump(mode="json")
     vectors: dict[str, ef.ProfileVector] = {}
     if profile:
         for version in versions:

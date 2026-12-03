@@ -12,6 +12,7 @@ import subprocess
 import sys
 import zipfile
 from decimal import Decimal
+from itertools import permutations
 from pathlib import Path
 
 import pandas as pd
@@ -159,6 +160,32 @@ def test_decimal_integer_and_missing_member_are_not_float_guesses(tmp_path):
         assert result.pandas["big"].tolist() == [9007199254740993, 1]
         assert result.pandas["id"].tolist() == ["0007", "8"]
         assert result.info.metadata["absent_json_members_by_row"] == {"missing": [1]}
+
+
+@pytest.mark.parametrize("source,target", tuple(permutations(("pandas", "polars", "duckdb"), 2)))
+def test_direct_conversion_preserves_decimal_missing_and_text_key(tmp_path, source, target):
+    path = write_text(
+        tmp_path,
+        "source.json",
+        '[{"id":"001","amount":123456789.01},{"id":"002","amount":null}]',
+    )
+    with (
+        load_dataset(path, target=source) as original,
+        convert_dataset(original, target=target) as converted,
+    ):
+        if target == "pandas":
+            rows = converted.frame.to_dict(orient="records")
+            assert pd.isna(rows[1]["amount"])
+            rows[1]["amount"] = None
+        elif target == "polars":
+            rows = converted.frame.to_dicts()
+        else:
+            rows = converted.frame.to_arrow_table().to_pylist()
+        assert rows == [
+            {"id": "001", "amount": Decimal("123456789.01")},
+            {"id": "002", "amount": None},
+        ]
+        assert original.provenance.source.sha256 == converted.provenance.source.sha256
 
 
 @pytest.mark.parametrize("target", ["polars", "duckdb"])
