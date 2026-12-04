@@ -31,7 +31,13 @@ router = APIRouter(prefix="/sercop", tags=["sercop"])
 
 
 def _records(df):
-    """Convierte DataFrame a lista de dicts, reemplazando NaN/Inf con None."""
+    """Convierte DataFrame (pandas o polars) a lista de dicts con NaN→null."""
+    try:
+        import polars as pl
+        if isinstance(df, pl.DataFrame):
+            df = df.to_pandas()
+    except ImportError:
+        pass
     return json.loads(df.to_json(orient='records', date_format='iso', default_handler=str))
 
 
@@ -195,10 +201,82 @@ def get_adjudicaciones(
     return {"total": total, "page": page, "size": size, "items": rows}
 
 
+# ── GET /procedimientos ───────────────────────────────────────────────────
+
+@router.get("/procedimientos")
+def get_procedimientos(
+    snapshot:  str = Query(SNAPSHOT_ID),
+    entidad:   Optional[str] = Query(None),
+    estado:    Optional[str] = Query(None),
+    modalidad: Optional[str] = Query(None),
+    page:      int = Query(0, ge=0),
+    size:      int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+):
+    conds = [f"f.snapshot_id = '{snapshot}'"]
+    if entidad:
+        conds.append(f"e.entidad_nombre = '{entidad.replace(chr(39), chr(39)*2)}'")
+    if estado:
+        conds.append(f"f.estado = '{estado}'")
+    where = "WHERE " + " AND ".join(conds)
+    sql_count = f"SELECT COUNT(DISTINCT f.ocid) AS total FROM fact_adjudicacion f JOIN dim_entidad e ON f.entidad_surrogate_key = e.entidad_surrogate_key {where}"
+    sql_data = f"""
+        SELECT
+            f.ocid,
+            MIN(e.entidad_nombre)              AS entidad,
+            MIN(di.item_descripcion)           AS objeto,
+            NULL                               AS modalidad,
+            SUM(f.monto)                       AS monto_referencial,
+            MIN(f.fecha_procedimiento)::TEXT   AS fecha_publicacion,
+            MAX(f.fecha_adjudicacion)::TEXT    AS fecha_adjudicacion,
+            MIN(f.estado)                      AS estado
+        FROM fact_adjudicacion f
+        JOIN dim_entidad e ON f.entidad_surrogate_key = e.entidad_surrogate_key
+        LEFT JOIN dim_item di ON f.item_surrogate_key = di.item_surrogate_key
+        {where}
+        GROUP BY f.ocid
+        ORDER BY MAX(f.fecha_adjudicacion) DESC, f.ocid
+        LIMIT {size} OFFSET {page * size}
+    """
+    with _reader() as db:
+        total = _records(db.query(sql_count))[0]["total"]
+        rows  = _records(db.query(sql_data))
+    return {"total": total, "page": page, "size": size, "items": rows}
+
+
+# ── GET /montos-por-moneda ─────────────────────────────────────────────────
+
+@router.get("/montos-por-moneda")
+def get_montos_por_moneda(snapshot: str = Query(SNAPSHOT_ID)):
+    s = snapshot.replace("'", "''")
+    sql = f"""
+        WITH totales AS (
+            SELECT SUM(monto) AS monto_global
+            FROM fact_adjudicacion
+            WHERE snapshot_id = '{s}'
+        )
+        SELECT
+            f.moneda                                              AS codigo,
+            f.moneda                                              AS descripcion,
+            SUM(f.monto)                                          AS monto_total,
+            COUNT(*)                                              AS total_adjudicaciones,
+            ROUND(SUM(f.monto) * 100.0 / MAX(t.monto_global), 4) AS porcentaje
+        FROM fact_adjudicacion f, totales t
+        WHERE f.snapshot_id = '{s}' AND f.moneda IS NOT NULL
+        GROUP BY f.moneda
+        ORDER BY monto_total DESC
+    """
+    with _reader() as db:
+        rows = db.query(sql)
+    return _records(rows)
+
+
 # ── GET /adjudicacion/{ocid}/{award_id} ───────────────────────────────────
 
 @router.get("/adjudicacion/{ocid}/{award_id}")
 def get_adjudicacion(ocid: str, award_id: str, snapshot: str = Query(SNAPSHOT_ID)):
+    s_snap = snapshot.replace("'", "''")
+    s_ocid = ocid.replace("'", "''")
+    s_awid = award_id.replace("'", "''")
     sql = f"""
         SELECT
             f.snapshot_id,
@@ -212,10 +290,10 @@ def get_adjudicacion(ocid: str, award_id: str, snapshot: str = Query(SNAPSHOT_ID
             f.estado,
             NULL                         AS modalidad
         {_FROM_BASE}
-        WHERE f.snapshot_id = ? AND f.ocid = ? AND f.award_id = ?
+        WHERE f.snapshot_id = '{s_snap}' AND f.ocid = '{s_ocid}' AND f.award_id = '{s_awid}'
     """
     with _reader() as db:
-        rows = _records(db.query_params(sql, [snapshot, ocid, award_id]))
+        rows = _records(db.query(sql))
     if not rows:
         raise HTTPException(status_code=404, detail="Adjudicación no encontrada")
     return rows[0]

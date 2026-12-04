@@ -1899,12 +1899,12 @@ const DS = {
       return { total: data.length, page, size, items: data.slice(page*size, page*size+size) };
     }
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, page, size, ...filtros });
-    return _get(`/procedimientos?${q}`);
+    return _get(`/sercop/procedimientos?${q}`);
   },
   async montosPorMoneda(filtros = {}) {
     if (!EQ_CONFIG.useRealApi) return EQ.montos_por_moneda;
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, ...filtros });
-    return _get(`/montos-por-moneda?${q}`);
+    return _get(`/sercop/montos-por-moneda?${q}`);
   },
   async ejecutarComparacion(params) {
     if (!EQ_CONFIG.useRealApi) {
