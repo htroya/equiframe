@@ -8,7 +8,7 @@ from importlib.resources import as_file, files
 from pathlib import Path
 
 from equiframe._bundled_r import bundled_r
-from equiframe._sercop import score_profile, unavailable
+from equiframe._sercop import compare_profile_scores, score_profile, unavailable
 from equiframe.detectors import read_detector_bundle
 from equiframe.errors import EquiFrameError
 from equiframe.evidence import publish_json
@@ -112,6 +112,7 @@ def assess_batch(
     cases: dict[str, dict[str, object]] = {}
     for name, artifact in result.outputs:
         forest = unavailable("bound_output_unavailable")
+        conditioned = unavailable("bound_reference_unavailable")
         review = unavailable("bound_reference_unavailable")
         exact_state = "not_evaluable"
         own_output = output_counts[name]
@@ -142,6 +143,18 @@ def assess_batch(
         ):
             if comparison.complete:
                 exact_state = comparison.state
+            if (
+                exact_state in ("equivalent", "different")
+                and comparison.counts.final
+                and bundle is not None
+            ):
+                try:
+                    reference = volume_profile(comparison.counts.right_rows, input_rows)
+                    conditioned = compare_profile_scores(
+                        forest, score_profile(bundle, reference), comparison.right.data.sha256
+                    )
+                except (OSError, ValueError, EquiFrameError):
+                    conditioned = unavailable("reference_volume_scoring_failed")
             if not rscript:
                 review = unavailable("rscript_unavailable")
             else:
@@ -168,6 +181,7 @@ def assess_batch(
         )
         cases[name] = {
             "isolation_forest": forest,
+            "reference_conditioned_isolation_forest": conditioned,
             "r_review": review,
             "exact_state": exact_state,
             "complete": complete,

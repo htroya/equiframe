@@ -448,6 +448,15 @@ For captured execution evidence, add `executions` to the request with one
 `[output_name, execution_result]` pair per candidate. Its embedded plan,
 contract and output must match the request. The plan hash is the SHA-256 of
 `equiframe.evidence.canonical_bytes(execution.plan.model_dump(mode="json"))`.
+
+The `verify assess` and `verify assess-execution` reports include
+`reference_conditioned_isolation_forest` for each candidate. The same frozen
+volume forest scores the observed and independently bound expected output with
+the same input count. It reports both scores and the reference digest. A score
+change greater than `1e-12` in either direction signals a volume-profile change.
+Both scores can match when row counts match, including when individual values
+differ. The report retains the absolute model decision, the exact comparison
+and independent R review. Missing evidence makes the paired score unavailable.
 Repeat the same plan identity in the reference binding when using one.
 An artifact-only request reports file-based findings and the declared plan hash.
 

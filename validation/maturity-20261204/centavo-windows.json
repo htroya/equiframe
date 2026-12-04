@@ -1,0 +1,21 @@
+{
+  "absolute_forest": "no_alert",
+  "case": "sales",
+  "changed_rows": 2,
+  "elapsed_seconds": 45.599,
+  "exact": "different",
+  "fault": true,
+  "migration_exit": 1,
+  "output_rows": 768,
+  "output_sha256": "535b88d7d1d650cc277ac08990298bde910b3a5e5a2ee79edd6afb3958286748",
+  "paired_forest": "no_alert",
+  "passed": true,
+  "publishable": false,
+  "r": "different",
+  "r_runtime": "R version 4.6.2 (2026-10-29 ucrt)",
+  "reference_sha256": "d6c6ff4297bcbf7fd8c8fb9f4b60c8d44ff1839ec0fc63429cd76e99f938f2cf",
+  "same_total": true,
+  "source": "duckdb",
+  "status": 1,
+  "target": "polars"
+}

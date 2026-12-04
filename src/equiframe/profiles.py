@@ -42,6 +42,7 @@ from equiframe.profile_types import (
     profile_spec_fingerprint,
 )
 from equiframe.tables import read_table
+from equiframe.types import ArtifactRef
 from equiframe.values import DateValue, TimestampValue
 
 if TYPE_CHECKING:
@@ -85,27 +86,38 @@ class _ProfileContext:
         if limit is not None and time.perf_counter() - self.started >= limit:
             raise ExecutionTimeout("cooperative profile timeout")
 
-    def load(self, execution: ExecutionResult) -> None:
+    def load(
+        self, execution: ExecutionResult, *, reference_output: ArtifactRef | None = None
+    ) -> None:
         self.checkpoint()
         if execution.state != "completed" or execution.output is None:
             raise CapabilityError("profile requires a completed captured execution")
-        self.output_sha256 = execution.output.data.sha256
+        output = execution.output if reference_output is None else None
+        self.output_sha256 = (
+            execution.output.data if reference_output is None else reference_output
+        ).sha256
         total_bytes = actual_bytes = decoded_bytes = rows = 0
-        for artifact in (*execution.inputs, execution.output):
+
+        def load_ref(ref: ArtifactRef) -> pa.Table:
+            nonlocal total_bytes, actual_bytes, decoded_bytes, rows
+            total_bytes += ref.size_bytes
+            actual_bytes += local_path(ref).stat().st_size
+            if max(total_bytes, actual_bytes) > self.options.max_artifact_bytes:
+                raise ResourceLimitError("profile max_artifact_bytes exhausted")
+            table = read_table(ref)
+            decoded_bytes += table.nbytes
+            rows += table.num_rows
+            if decoded_bytes > self.options.max_artifact_bytes:
+                raise ResourceLimitError("profile decoded bytes exceeded")
+            if rows > self.options.max_rows:
+                raise ResourceLimitError("profile max_rows exhausted")
+            return table
+
+        for artifact in (*execution.inputs, *((output,) if output is not None else ())):
             self.checkpoint()
             refs = (artifact.data,) + ((artifact.index,) if artifact.index else ())
             for ref in refs:
-                total_bytes += ref.size_bytes
-                actual_bytes += local_path(ref).stat().st_size
-                if max(total_bytes, actual_bytes) > self.options.max_artifact_bytes:
-                    raise ResourceLimitError("profile max_artifact_bytes exhausted")
-                table = read_table(ref)
-                decoded_bytes += table.nbytes
-                rows += table.num_rows
-                if decoded_bytes > self.options.max_artifact_bytes:
-                    raise ResourceLimitError("profile decoded bytes exceeded")
-                if rows > self.options.max_rows:
-                    raise ResourceLimitError("profile max_rows exhausted")
+                table = load_ref(ref)
                 columns = artifact.columns if ref == artifact.data else artifact.index_columns
                 if table.num_rows != artifact.row_count or tuple(table.column_names) != tuple(
                     c.name for c in columns
@@ -131,6 +143,10 @@ class _ProfileContext:
                 if ref == artifact.data:
                     self.tables[artifact.name] = table
                     self.hashes[artifact.name] = ref.sha256
+        if reference_output is not None:
+            self.checkpoint()
+            self.tables[execution.output.name] = load_ref(reference_output)
+            self.hashes[execution.output.name] = reference_output.sha256
         self.checkpoint()
 
     def rows(self, table: str, columns: tuple[str, ...]) -> Iterator[tuple[ComparisonValue, ...]]:
@@ -451,6 +467,41 @@ def _profile_execution(
         context.load(execution)
     except Exception as error:
         failure = type(error).__name__ + ": captured execution unavailable"
+    vector = _profile_vector(spec, context, failure)
+    result = ProfileResult(
+        metadata=ProfileMetadata(
+            profile_id=identifier,
+            run_id=execution.run_id,
+            execution_id=execution.execution_id,
+            contract_sha256=execution.contract_sha256,
+            execution_sha256=profile_digest(execution.model_dump(mode="json")),
+            conversion_receipts=conversions,
+            implementation_version=(
+                "equiframe-profiles-1.2"
+                if spec.feature_version == "1.2"
+                else "equiframe-profiles-1.1"
+                if spec.feature_version == "1.1"
+                else "equiframe-profiles-1.0"
+            ),
+            artifacts=tuple(
+                ref
+                for a in (*execution.inputs, *((execution.output,) if execution.output else ()))
+                for ref in (a.data, *((a.index,) if a.index else ()))
+            ),
+        ),
+        vector=vector,
+        options=options,
+        complete=all(o.state != "not_evaluable" for o in vector.observations),
+        elapsed_seconds=time.perf_counter() - context.started,
+        work_units=context.work,
+    )
+    _write_document(directory / "profile.json", result.model_dump_json().encode("utf-8"))
+    return result
+
+
+def _profile_vector(
+    spec: ProfileSpec, context: _ProfileContext, failure: str | None = None
+) -> ProfileVector:
     observations: list[FeatureObservation] = []
     for feature in spec.features:
         try:
@@ -477,37 +528,24 @@ def _profile_execution(
                 reason=type(error).__name__ + ": measurement unavailable",
             )
         observations.append(observation)
-    result = ProfileResult(
-        metadata=ProfileMetadata(
-            profile_id=identifier,
-            run_id=execution.run_id,
-            execution_id=execution.execution_id,
-            contract_sha256=execution.contract_sha256,
-            execution_sha256=profile_digest(execution.model_dump(mode="json")),
-            conversion_receipts=conversions,
-            implementation_version=(
-                "equiframe-profiles-1.2"
-                if spec.feature_version == "1.2"
-                else "equiframe-profiles-1.1"
-                if spec.feature_version == "1.1"
-                else "equiframe-profiles-1.0"
-            ),
-            artifacts=tuple(
-                ref
-                for a in (*execution.inputs, *((execution.output,) if execution.output else ()))
-                for ref in (a.data, *((a.index,) if a.index else ()))
-            ),
-        ),
-        vector=ProfileVector(
-            spec=spec, spec_sha256=profile_spec_fingerprint(spec), observations=tuple(observations)
-        ),
-        options=options,
-        complete=all(o.state != "not_evaluable" for o in observations),
-        elapsed_seconds=time.perf_counter() - context.started,
-        work_units=context.work,
+    return ProfileVector(
+        spec=spec, spec_sha256=profile_spec_fingerprint(spec), observations=tuple(observations)
     )
-    _write_document(directory / "profile.json", result.model_dump_json().encode("utf-8"))
-    return result
+
+
+def _profile_bound_reference(
+    execution: ExecutionResult,
+    reference: ArtifactRef,
+    *,
+    spec: ProfileSpec,
+    grouped_nullable_reference: tuple[str, str] | None = None,
+) -> ProfileVector:
+    """Profile a previously verified expected output with the candidate's bound inputs."""
+    _validate_references(execution, spec)
+    context = _ProfileContext(ProfileOptions(), CancellationToken())
+    context.grouped_nullable_reference = grouped_nullable_reference
+    context.load(execution, reference_output=reference)
+    return _profile_vector(spec, context)
 
 
 def read_profile(path: Path) -> ProfileResult:

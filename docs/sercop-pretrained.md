@@ -40,6 +40,19 @@ independiente después de evaluar el perfil con el bosque. La comprobación en R
 se ejecuta también cuando ambos componentes coinciden. El informe conserva el veredicto contractual, la puntuación y el
 umbral del bosque, el dictamen de R y el caso aplicado a la corrida.
 
+El informe incluye `reference_conditioned_isolation_forest`. El mismo bosque
+puntúa la salida y la referencia vinculada usando la misma captura de entrada.
+La señal registra ambos puntajes, su diferencia y la huella de la referencia.
+`alert` indica una variación de puntaje mayor que la resolución numérica de
+`1e-12` en cualquier dirección. El informe mantiene la alerta absoluta del
+modelo en `isolation_forest`. Si falta evidencia para puntuar el par, la señal
+queda `not_evaluable`.
+
+Una redistribución puede cambiar el perfil aunque conserve el total. También
+puede dejar ambos puntajes iguales. El cotejo exacto y R conservan sus propias
+decisiones en ambos casos. `reference_conditioned_case` informa cómo coincide
+la señal relativa con esos dos cotejos, cuando está disponible.
+
 En 0.15.8, el perfil agrupado de SERCOP excluye las filas de entrada con importe
 nulo de las sumas de referencia del modelo. La captura original, el recuento de
 filas y la distinción entre cero y NULL se conservan. El informe identifica la

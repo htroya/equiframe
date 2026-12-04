@@ -70,6 +70,8 @@ def request(root: Path, fault: str, *, missing_amount: bool = False) -> Path:
     query += f"SELECT {keys}, CAST({column} AS BIGINT) AS total FROM grouped"
     if fault == "missing_group":
         query += " WHERE buyer <> 'buyer-00'"
+    if fault == "empty":
+        query += " WHERE FALSE"
     if fault == "duplicate_group":
         query += " UNION ALL SELECT buyer, currency, CAST(total AS BIGINT) FROM grouped "
         query += "WHERE buyer = 'buyer-00'"
@@ -325,16 +327,44 @@ def test_execution_capture_cli_distinguishes_missing_from_changed_bytes(
         assert str(tmp_path) not in integrity["reason"]
 
 
+@pytest.mark.parametrize("group,command", [("sercop", "accept"), ("verify", "assess")])
+def test_acceptance_request_reports_an_absent_bound_reference(tmp_path, group, command):
+    doc = request(tmp_path, "")
+    (tmp_path / "reference.arrow").unlink()
+    run = CliRunner().invoke(
+        app,
+        [
+            group,
+            command,
+            str(doc),
+            "--reference-binding",
+            str(tmp_path / "binding.json"),
+            "--output",
+            str(tmp_path / "assessment"),
+            "--rscript",
+            str(tmp_path / "missing-Rscript"),
+        ],
+    )
+    assert run.exit_code == 3, (run.output, run.exception)
+    report = json.loads(run.stdout)
+    assert report["publishable"] is False
+    integrity = report["contract"]["dimensions"]["integrity"]
+    assert integrity["state"] == "not_evaluable"
+    assert "Missing reference or candidate source capture" in integrity["reason"]
+    assert str(tmp_path) not in integrity["reason"]
+
+
 @pytest.mark.parametrize(
-    "fault,command,missing_r,exit_code,r_state",
+    "fault,command,missing_r,exit_code,r_state,paired_state",
     [
-        ("", "assess", False, 0, "equivalent"),
-        ("one_cent", "assess-execution", False, 1, "different"),
-        ("", "assess-execution", True, 3, "not_evaluable"),
+        ("", "assess", False, 0, "equivalent", "no_alert"),
+        ("one_cent", "assess-execution", False, 1, "different", "no_alert"),
+        ("empty", "assess-execution", False, 1, "different", "alert"),
+        ("", "assess-execution", True, 3, "not_evaluable", "no_alert"),
     ],
 )
 def test_general_assessment_applies_all_components(
-    tmp_path, fault, command, missing_r, exit_code, r_state
+    tmp_path, fault, command, missing_r, exit_code, r_state, paired_state
 ):
     if not missing_r:
         try:
@@ -368,6 +398,10 @@ def test_general_assessment_applies_all_components(
     assert report["complete"] is (not missing_r)
     case = report["cases"]["candidate"]
     assert case["isolation_forest"]["state"] in {"alert", "no_alert"}
+    paired = case["reference_conditioned_isolation_forest"]
+    assert paired["state"] == paired_state
+    assert paired["reference_sha256"] == report["contract"]["binding"]["expected_sha256"]
+    assert paired["candidate_score"] == case["isolation_forest"]["score"]
     assert case["r_review"]["state"] == r_state
     (saved,) = output.glob("*-assessment/report.json")
     assert json.loads(saved.read_bytes()) == report
@@ -434,6 +468,16 @@ def test_real_base_r_confirms_expected_captures(tmp_path, fault, expected):
     )
     assert code == (1 if fault else 0)
     assert report["publishable"] == (code == 0)
+    paired = report["reference_conditioned_isolation_forest"]["candidate"]
+    assert paired["reference_sha256"] == report["contract"]["binding"]["expected_sha256"]
+    if fault in ("", "one_cent"):
+        assert paired["state"] == ("alert" if fault else "no_alert")
+
+
+def test_sercop_paired_signal_requires_the_bound_execution(tmp_path):
+    code, report = call(tmp_path, "no_receipt", str(tmp_path / "missing-Rscript"))
+    assert code == 3 and report["publishable"] is False
+    assert report["reference_conditioned_isolation_forest"]["candidate"]["state"] == "not_evaluable"
 
 
 @pytest.mark.parametrize(("fault", "expected"), [("", 0), ("one_cent", 1)])

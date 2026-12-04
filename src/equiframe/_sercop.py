@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from importlib.resources import as_file, files
 from pathlib import Path
 from typing import Literal
@@ -14,13 +15,17 @@ from equiframe.detector_types import DetectorBundle
 from equiframe.detectors import detect_component, read_detector_bundle
 from equiframe.errors import CapabilityError, EquiFrameError
 from equiframe.evidence import publish_json
+from equiframe.execution_types import ExecutionResult
 from equiframe.profile_types import ProfileVector
-from equiframe.profiles import _profile_execution
+from equiframe.profiles import _profile_bound_reference, _profile_execution
 from equiframe.r_review import RReviewOptions, _review_with_r
 from equiframe.serialization import contract_fingerprint
 from equiframe.types import Sha256
 from equiframe.verify import verification_summary
 from equiframe.verify_types import VerificationResult
+
+_GROUPED_NULLABLE_REFERENCE = ("source", "amount")
+_SCORE_RESOLUTION = 1e-12
 
 
 class SercopModelInfo(FrozenModel):
@@ -64,6 +69,65 @@ def score_profile(bundle: DetectorBundle, profile: ProfileVector) -> dict[str, o
 
 def unavailable(reason: str) -> dict[str, object]:
     return {"state": "not_evaluable", "reason": reason}
+
+
+def compare_profile_scores(
+    candidate: dict[str, object], reference: dict[str, object], reference_sha256: str
+) -> dict[str, object]:
+    """Compare scores from the same frozen forest and retain the absolute decisions."""
+    observed, expected = candidate.get("score"), reference.get("score")
+    model_sha256 = candidate.get("model_sha256")
+    if not (
+        isinstance(observed, float)
+        and isinstance(expected, float)
+        and math.isfinite(observed)
+        and math.isfinite(expected)
+        and isinstance(model_sha256, str)
+        and model_sha256 == reference.get("model_sha256")
+        and candidate.get("state") in ("alert", "no_alert")
+        and reference.get("state") in ("alert", "no_alert")
+    ):
+        return unavailable("paired_forest_scores_unavailable")
+    delta = observed - expected
+    return {
+        "state": "alert" if abs(delta) > _SCORE_RESOLUTION else "no_alert",
+        "candidate_score": observed,
+        "reference_score": expected,
+        "score_delta": delta,
+        "score_resolution": _SCORE_RESOLUTION,
+        "reference_sha256": reference_sha256,
+        "model_sha256": model_sha256,
+    }
+
+
+def _reference_conditioned_forest(
+    bundle: DetectorBundle | None,
+    candidate: dict[str, object],
+    execution: ExecutionResult,
+    comparison: ComparisonResult,
+) -> dict[str, object]:
+    if not (
+        comparison.complete
+        and comparison.counts.final
+        and comparison.state in ("equivalent", "different")
+        and comparison.right is not None
+    ):
+        return unavailable("bound_expected_comparison_unavailable")
+    if bundle is None or not isinstance(candidate.get("score"), float):
+        return unavailable("paired_forest_scores_unavailable")
+    reference = comparison.right.data
+    try:
+        vector = _profile_bound_reference(
+            execution,
+            reference,
+            spec=bundle.fit.preprocessor.spec,
+            grouped_nullable_reference=_GROUPED_NULLABLE_REFERENCE,
+        )
+        if any(observation.state == "not_evaluable" for observation in vector.observations):
+            return unavailable("reference_profile_incomplete")
+        return compare_profile_scores(candidate, score_profile(bundle, vector), reference.sha256)
+    except (OSError, ValueError, EquiFrameError):
+        return unavailable("reference_profile_or_detection_failed")
 
 
 def _case(exact_state: str, forest_state: object, r_state: object) -> tuple[str, bool]:
@@ -116,6 +180,7 @@ def assess_capture(
     scope.mkdir(exist_ok=False)
     names = tuple(item.output for item in result.expected if item.output is not None)
     scored: dict[str, dict[str, object]] = {}
+    conditioned: dict[str, dict[str, object]] = {}
     reviewed: dict[str, dict[str, object]] = {}
     cases: dict[str, dict[str, object]] = {}
     model: SercopModelInfo | None
@@ -138,10 +203,12 @@ def assess_capture(
     expected_checks = {item.output: item for item in result.expected}
     captures = dict(result.executions)
     for name in names:
+        conditioned[name] = unavailable("bound_expected_comparison_unavailable")
         execution = captures.get(name)
         if reason is not None or execution is None or execution.output is None:
             problem = reason or "execution_receipt_unavailable"
             scored[name] = unavailable(problem)
+            conditioned[name] = unavailable(problem)
             reviewed[name] = unavailable(problem)
             cases[name] = {"state": problem, "review_required": True}
             continue
@@ -153,7 +220,7 @@ def assess_capture(
                     execution,
                     spec=bundle.fit.preprocessor.spec,
                     work_dir=scope,
-                    grouped_nullable_reference=("source", "amount"),
+                    grouped_nullable_reference=_GROUPED_NULLABLE_REFERENCE,
                 )
                 scored[name] = (
                     score_profile(bundle, profile.vector)
@@ -187,6 +254,9 @@ def assess_capture(
             continue
         exact_state = comparison.state if comparison.complete else "not_evaluable"
         forest_state = scored[name]["state"]
+        conditioned[name] = _reference_conditioned_forest(
+            bundle, scored[name], execution, comparison
+        )
         try:
             review = _review_capture_with_r(comparison, rscript)
         except CapabilityError as error:
@@ -197,6 +267,9 @@ def assess_capture(
         r_state = review["state"] if review.get("complete") is True else "not_evaluable"
         case, needs_review = _case(exact_state, forest_state, r_state)
         cases[name] = {"state": case, "review_required": needs_review}
+        if conditioned[name]["state"] in ("alert", "no_alert"):
+            contextual_case, _ = _case(exact_state, conditioned[name]["state"], r_state)
+            cases[name]["reference_conditioned_case"] = contextual_case
 
     # Verification orders input and output self-comparisons by their captured artifacts.
     input_failures = {
@@ -223,6 +296,7 @@ def assess_capture(
     code = result.exit_code or (0 if ready else 3)
     report.update(
         isolation_forest=scored,
+        reference_conditioned_isolation_forest=conditioned,
         r_review=reviewed,
         cases=cases,
         constraint_failures=[

@@ -1,3 +1,9 @@
+## 0.16.3 - Public beta
+
+- Report the Isolation Forest score change against a bound expected output in hybrid and SERCOP assessments. The absolute detector, exact comparison and independent R review retain separate decisions.
+- Classify an absent required reference as incomplete evidence with exit code 3. Keep exit code 1 for altered captured bytes.
+- Add a reproducible acceptance bank for public contracting, retail and tree inventory. It measures the six native migration directions, rejection of invalid evidence, transaction recovery, idempotent reloads and held-out detector performance. The trained comparison candidates remain evaluation evidence.
+
 ## 0.16.2 - Public beta
 
 - Bundle the pretrained general ETL volume model and the SERCOP model.

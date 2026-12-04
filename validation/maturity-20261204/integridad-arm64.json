@@ -1,0 +1,74 @@
+[
+  {
+    "domain": "procurement",
+    "case": "missing_expected",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": "not_evaluable",
+    "structured_rejection": true
+  },
+  {
+    "domain": "procurement",
+    "case": "truncated_output",
+    "exit_code": 1,
+    "accepted": false,
+    "integrity": "failed",
+    "structured_rejection": true
+  },
+  {
+    "domain": "procurement",
+    "case": "wrong_binding",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": null,
+    "structured_rejection": true
+  },
+  {
+    "domain": "sales",
+    "case": "missing_expected",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": "not_evaluable",
+    "structured_rejection": true
+  },
+  {
+    "domain": "sales",
+    "case": "truncated_output",
+    "exit_code": 1,
+    "accepted": false,
+    "integrity": "failed",
+    "structured_rejection": true
+  },
+  {
+    "domain": "sales",
+    "case": "wrong_binding",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": null,
+    "structured_rejection": true
+  },
+  {
+    "domain": "inventory",
+    "case": "missing_expected",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": "not_evaluable",
+    "structured_rejection": true
+  },
+  {
+    "domain": "inventory",
+    "case": "truncated_output",
+    "exit_code": 1,
+    "accepted": false,
+    "integrity": "failed",
+    "structured_rejection": true
+  },
+  {
+    "domain": "inventory",
+    "case": "wrong_binding",
+    "exit_code": 3,
+    "accepted": false,
+    "integrity": null,
+    "structured_rejection": true
+  }
+]

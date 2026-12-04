@@ -1,0 +1,94 @@
+{
+  "inputs": {
+    "retail.zip": {
+      "sha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b",
+      "bytes": 23715478,
+      "url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip"
+    },
+    "trees_train.csv": {
+      "sha256": "62d437a2257385a37ea941f343aca57c5b1e8cf22b50bdbf09e7ecfa527c3c1d",
+      "bytes": 844112,
+      "url": "https://data.cityofnewyork.us/resource/uvpi-gqnh.csv?%24select=tree_id%2Ccreated_at%2Ctree_dbh%2Cborocode%2Cspc_latin%2Cstatus&%24where=created_at+%3E%3D+%272015-06-01T00%3A00%3A00%27&%24order=created_at%2Ctree_id&%24limit=12000"
+    },
+    "trees_calibration.csv": {
+      "sha256": "18ead69079c527355299ca02bf1d2b9184b6ef2d87dc89b8b336b8b9fbf6f64d",
+      "bytes": 862217,
+      "url": "https://data.cityofnewyork.us/resource/uvpi-gqnh.csv?%24select=tree_id%2Ccreated_at%2Ctree_dbh%2Cborocode%2Cspc_latin%2Cstatus&%24where=created_at+%3E%3D+%272015-09-01T00%3A00%3A00%27&%24order=created_at%2Ctree_id&%24limit=12000"
+    },
+    "trees_holdout.csv": {
+      "sha256": "2c69769d3dc465d5e2b26810aa9e89ef76dcdf33220b2103ba7ec18a33b8f7b3",
+      "bytes": 852161,
+      "url": "https://data.cityofnewyork.us/resource/uvpi-gqnh.csv?%24select=tree_id%2Ccreated_at%2Ctree_dbh%2Cborocode%2Cspc_latin%2Cstatus&%24where=created_at+%3E%3D+%272016-05-01T00%3A00%3A00%27&%24order=created_at%2Ctree_id&%24limit=12000"
+    }
+  },
+  "procurement_parquet": {
+    "awards_2025.parquet": "78936d1cb60e581638f1f2ee4c9328e584e7b59db76366dd78aa7f61b8652741",
+    "releases_2025.parquet": "d2f17dccb473a58ef7bf88e25304d127a8f976aa0c60f01762b538aaee0a62b8"
+  },
+  "fixtures": {
+    "procurement": {
+      "partition_unit": "ocid",
+      "source_exclusions": {
+        "outside_2025_local": 14363
+      },
+      "train": {
+        "rows": 8192,
+        "units": 8114,
+        "sha256": "70fed4dca6aa6a1720013d44e0495aa35558bb89625cdaa76c79fa230630dee7"
+      },
+      "calibration": {
+        "rows": 8192,
+        "units": 8139,
+        "sha256": "938541832304f3e8e23d068df7a47a1b5124a8d17543fa4bed92868cdae8a3f9"
+      },
+      "holdout": {
+        "rows": 8192,
+        "units": 8152,
+        "sha256": "59915f11dae9a3fe9abf3f28a15d048345c79505965002e621d6d4d767c03ffc"
+      }
+    },
+    "sales": {
+      "partition_unit": "invoice",
+      "source_exclusions": {
+        "outside_2011": 42481,
+        "cross_partition_invoice_rows": 0
+      },
+      "train": {
+        "rows": 8192,
+        "units": 433,
+        "sha256": "41a9450477259fe6167e1299f316f5b95daf2e43ea5ccd37645502a704e5802a"
+      },
+      "calibration": {
+        "rows": 8192,
+        "units": 414,
+        "sha256": "f324aaab655f3262db6ec32e2cbc7cfe31f8657918e385110b636746cd912af0"
+      },
+      "holdout": {
+        "rows": 8192,
+        "units": 348,
+        "sha256": "cebedc2101a5cac98e85a5fdf0342ac9f0a95dd8747180981bc772eba1e802a2"
+      }
+    },
+    "inventory": {
+      "partition_unit": "tree_id",
+      "source_exclusions": {
+        "read_unique_rows_in_date_windows": 36000
+      },
+      "train": {
+        "rows": 8192,
+        "units": 8192,
+        "sha256": "eaf3e79e0a67248dd929857687153900a8e1c2cec30f7246b6417d910dc1032c"
+      },
+      "calibration": {
+        "rows": 8192,
+        "units": 8192,
+        "sha256": "485f5e6eab9038fbc472b7ed3705072f1deff3011d7fce5e0a7bc54860c6bc75"
+      },
+      "holdout": {
+        "rows": 8192,
+        "units": 8192,
+        "sha256": "231b8f9155a586761083d932a3ddeaf8cb8ea4cc6f5bb72ce51ab11037eed2f2"
+      }
+    }
+  }
+}

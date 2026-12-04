@@ -1,3 +1,7 @@
+## 0.16.3 - Public beta
+
+- Pair the benchmark with EquiFrame 0.16.3 and admit its detector producer metadata. Published detector assets keep their original provenance.
+
 ## 0.16.2 - Public beta
 
 - Pair the benchmark with EquiFrame 0.16.2 and accept that producer identity

@@ -1,0 +1,651 @@
+{
+  "manifest_sha256": "a61c87dd95f7fac8aa9694258692812894c8f8f5f9cced67e3f2920418d7bad5",
+  "published_model_sha256": "f5b1547f26fba790948971a66ca27f3822c44916a57ffbf524868957d75717a7",
+  "domains": {
+    "procurement": {
+      "lot_size_minimum": 96,
+      "training_lots": 64,
+      "calibration_lots": 64,
+      "holdout_lots": 64,
+      "oracle_cases": {
+        "correct_reordered": 64,
+        "empty_output": 64,
+        "silent_loss": 64,
+        "duplicate": 64,
+        "balanced_value_change": 64,
+        "erased_value": 64
+      },
+      "candidate_sha256": "dc7bc85ef9995c8305ad11f459f6a61a77d5af4bb2a8badee44a91e9c3738633",
+      "published_volume": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 0,
+          "fault_cases": 320,
+          "sensitivity": 0.0,
+          "sensitivity_wilson95": [
+            0.0,
+            0.011862158831309737
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 60,
+              "no_alert": 4,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 57,
+              "no_alert": 7,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 181,
+          "fault_cases": 320,
+          "sensitivity": 0.565625,
+          "sensitivity_wilson95": [
+            0.5108552535324351,
+            0.6188378381209556
+          ],
+          "coverage": 1.0
+        }
+      },
+      "real_data_candidate": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 1,
+              "no_alert": 63,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 2,
+              "no_alert": 62,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 1,
+              "no_alert": 63,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 1,
+              "no_alert": 63,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 1,
+              "no_alert": 63,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 1,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.015625,
+          "false_alarm_wilson95": [
+            0.002763541923337505,
+            0.08334101600094265
+          ],
+          "detections": 69,
+          "fault_cases": 320,
+          "sensitivity": 0.215625,
+          "sensitivity_wilson95": [
+            0.17408019505021535,
+            0.26391640778509207
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 60,
+              "no_alert": 4,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 2,
+              "no_alert": 62,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 31,
+              "no_alert": 33,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 221,
+          "fault_cases": 320,
+          "sensitivity": 0.690625,
+          "sensitivity_wilson95": [
+            0.6379692622660279,
+            0.7387582896795354
+          ],
+          "coverage": 1.0
+        }
+      }
+    },
+    "sales": {
+      "lot_size_minimum": 96,
+      "training_lots": 64,
+      "calibration_lots": 64,
+      "holdout_lots": 64,
+      "oracle_cases": {
+        "correct_reordered": 64,
+        "empty_output": 64,
+        "silent_loss": 64,
+        "duplicate": 64,
+        "balanced_value_change": 64,
+        "erased_value": 64
+      },
+      "candidate_sha256": "a7fd3cc33943636f9fbc6a238585b0837b0a3d50e62b0c30e8a283ed5c41a9b6",
+      "published_volume": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 0,
+          "fault_cases": 320,
+          "sensitivity": 0.0,
+          "sensitivity_wilson95": [
+            0.0,
+            0.011862158831309737
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 192,
+          "fault_cases": 320,
+          "sensitivity": 0.6,
+          "sensitivity_wilson95": [
+            0.5454440808421109,
+            0.6521834873916271
+          ],
+          "coverage": 1.0
+        }
+      },
+      "real_data_candidate": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 6,
+              "no_alert": 58,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 6,
+              "no_alert": 58,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 6,
+              "no_alert": 58,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 5,
+              "no_alert": 59,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 6,
+              "no_alert": 58,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 6,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.09375,
+          "false_alarm_wilson95": [
+            0.04367825258519838,
+            0.18982879599645597
+          ],
+          "detections": 23,
+          "fault_cases": 320,
+          "sensitivity": 0.071875,
+          "sensitivity_wilson95": [
+            0.048368462772088436,
+            0.10553851072722052
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 59,
+              "no_alert": 5,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 60,
+              "no_alert": 4,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 47,
+              "no_alert": 17,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 58,
+              "no_alert": 6,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 288,
+          "fault_cases": 320,
+          "sensitivity": 0.9,
+          "sensitivity_wilson95": [
+            0.8622383524817492,
+            0.9282719204532031
+          ],
+          "coverage": 1.0
+        }
+      }
+    },
+    "inventory": {
+      "lot_size_minimum": 96,
+      "training_lots": 64,
+      "calibration_lots": 64,
+      "holdout_lots": 64,
+      "oracle_cases": {
+        "correct_reordered": 64,
+        "empty_output": 64,
+        "silent_loss": 64,
+        "duplicate": 64,
+        "balanced_value_change": 64,
+        "erased_value": 64
+      },
+      "candidate_sha256": "0cdd0a6d2b63ea546375d8b9618006186232fffb71c4b1357b7f269e9e77badc",
+      "published_volume": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 0,
+          "fault_cases": 320,
+          "sensitivity": 0.0,
+          "sensitivity_wilson95": [
+            0.0,
+            0.011862158831309737
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 192,
+          "fault_cases": 320,
+          "sensitivity": 0.6,
+          "sensitivity_wilson95": [
+            0.5454440808421109,
+            0.6521834873916271
+          ],
+          "coverage": 1.0
+        }
+      },
+      "real_data_candidate": {
+        "absolute": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 4,
+              "no_alert": 60,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 4,
+              "no_alert": 60,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 3,
+              "no_alert": 61,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 4,
+              "no_alert": 60,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 4,
+              "no_alert": 60,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 4,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0625,
+          "false_alarm_wilson95": [
+            0.024571201396618017,
+            0.14997485092208662
+          ],
+          "detections": 15,
+          "fault_cases": 320,
+          "sensitivity": 0.046875,
+          "sensitivity_wilson95": [
+            0.028609705610171225,
+            0.07589037583070321
+          ],
+          "coverage": 1.0
+        },
+        "paired": {
+          "by_scenario": {
+            "correct_reordered": {
+              "alert": 0,
+              "no_alert": 64,
+              "not_evaluable": 0
+            },
+            "empty_output": {
+              "alert": 64,
+              "no_alert": 0,
+              "not_evaluable": 0
+            },
+            "silent_loss": {
+              "alert": 63,
+              "no_alert": 1,
+              "not_evaluable": 0
+            },
+            "duplicate": {
+              "alert": 53,
+              "no_alert": 11,
+              "not_evaluable": 0
+            },
+            "balanced_value_change": {
+              "alert": 9,
+              "no_alert": 55,
+              "not_evaluable": 0
+            },
+            "erased_value": {
+              "alert": 32,
+              "no_alert": 32,
+              "not_evaluable": 0
+            }
+          },
+          "false_alarms": 0,
+          "correct_cases": 64,
+          "false_alarm_rate": 0.0,
+          "false_alarm_wilson95": [
+            0.0,
+            0.05662405979280534
+          ],
+          "detections": 221,
+          "fault_cases": 320,
+          "sensitivity": 0.690625,
+          "sensitivity_wilson95": [
+            0.6379692622660279,
+            0.7387582896795354
+          ],
+          "coverage": 1.0
+        }
+      }
+    }
+  }
+}

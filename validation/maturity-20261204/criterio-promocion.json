@@ -1,0 +1,78 @@
+{
+  "fixed_fixture_sha256": "a61c87dd95f7fac8aa9694258692812894c8f8f5f9cced67e3f2920418d7bad5",
+  "technical": {
+    "windows": {
+      "runtime": {
+        "packages": {
+          "duckdb": "1.5.6",
+          "equiframe": "0.16.2",
+          "pandas": "3.1.0",
+          "polars": "1.44.2",
+          "pyarrow": "25.0.1"
+        },
+        "platform": "Windows-11-10.0.26200-SP0",
+        "python": "3.13.15"
+      },
+      "requested_rows_per_domain": 768,
+      "correct_approved": 18,
+      "faulty_blocked": 18,
+      "wrongly_approved": 0,
+      "incomplete_approved": 0,
+      "evidence_rejections": 9,
+      "idempotent_reloads": 3,
+      "exact_rollbacks": 3,
+      "cent_transfer_blocked": true,
+      "seconds_median": 44.6545,
+      "seconds_max": 58.594,
+      "technical_pass": true
+    },
+    "arm64": {
+      "runtime": {
+        "packages": {
+          "duckdb": "1.5.6",
+          "equiframe": "0.16.2",
+          "pandas": "3.1.2",
+          "polars": "1.44.2",
+          "pyarrow": "25.0.1"
+        },
+        "platform": "Linux-6.8.0-1060-oracle-aarch64-with-glibc2.35",
+        "python": "3.12.15"
+      },
+      "requested_rows_per_domain": null,
+      "correct_approved": 18,
+      "faulty_blocked": 18,
+      "wrongly_approved": 0,
+      "incomplete_approved": 0,
+      "evidence_rejections": 9,
+      "idempotent_reloads": 3,
+      "exact_rollbacks": 3,
+      "cent_transfer_blocked": true,
+      "seconds_median": 91.875,
+      "seconds_max": 105.628,
+      "technical_pass": true
+    }
+  },
+  "model": {
+    "procurement": {
+      "sensitivity": 0.690625,
+      "false_alarm_rate": 0.0,
+      "coverage": 1.0,
+      "model_target_met": false
+    },
+    "sales": {
+      "sensitivity": 0.9,
+      "false_alarm_rate": 0.0,
+      "coverage": 1.0,
+      "model_target_met": false
+    },
+    "inventory": {
+      "sensitivity": 0.690625,
+      "false_alarm_rate": 0.0,
+      "coverage": 1.0,
+      "model_target_met": false
+    }
+  },
+  "technical_criteria_met": true,
+  "replacement_model_criteria_met": false,
+  "release_artifact_verified_here": false
+}

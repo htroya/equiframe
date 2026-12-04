@@ -754,10 +754,17 @@ def verify(
     if expected is not None:
         try:
             # Compare source files: snapshots may legitimately coalesce identical bytes.
-            if require_expected and any(
-                local_path(expected).samefile(local_path(source))
-                for source in output_sources.values()
-            ):
+            try:
+                shared_source = require_expected and any(
+                    local_path(expected).samefile(local_path(source))
+                    for source in output_sources.values()
+                )
+            except FileNotFoundError as error:
+                raise SnapshotSourceMissing(
+                    "Missing reference or candidate source capture. "
+                    "Restore the capture or rerun the execution."
+                ) from error
+            if shared_source:
                 expected_unavailable = "Expected and candidate refer to the same file"
             elif expected_run is not None and expected_run.output is not None:
                 if expected_run.output.index is not None and policy.index == "reject":
