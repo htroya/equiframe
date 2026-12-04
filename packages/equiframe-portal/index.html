@@ -2311,16 +2311,17 @@ function renderTablaProc() {
   const tbody = document.getElementById('tbody-proc');
   if (!tbody) return;
   const fmtMonto = n => new Intl.NumberFormat('es-EC',{minimumFractionDigits:2}).format(n);
+  const v = x => (x == null || x === 'null') ? '—' : x;
   tbody.innerHTML = procFiltradas.map(p => `
     <tr>
-      <td class="mono">${p.ocid}</td>
-      <td>${p.entidad}</td>
-      <td>${p.objeto}</td>
-      <td>${p.modalidad}</td>
-      <td class="num">${fmtMonto(p.monto_referencial)}</td>
-      <td>${p.fecha_publicacion}</td>
-      <td>${p.fecha_adjudicacion || '—'}</td>
-      <td>${estadoBadge(p.estado)}</td>
+      <td class="mono">${v(p.ocid)}</td>
+      <td>${v(p.entidad)}</td>
+      <td>${v(p.objeto)}</td>
+      <td>${v(p.modalidad)}</td>
+      <td class="num">${p.monto_referencial != null ? fmtMonto(p.monto_referencial) : '—'}</td>
+      <td>${v(p.fecha_publicacion)}</td>
+      <td>${v(p.fecha_adjudicacion)}</td>
+      <td>${estadoBadge(v(p.estado))}</td>
     </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--fg-3);padding:20px">Sin resultados</td></tr>';
   const countEl = document.getElementById('proc-count');
   if (countEl) countEl.textContent = `${fmtNum(_totalProc)} procedimientos · snapshot ${EQ_CONFIG.snapshotId}`;
