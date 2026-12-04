@@ -17,6 +17,11 @@ y Linux x64 con glibc. Después de instalar, la primera revisión puede ejecutar
 sin conexión. Si vas a generar la ejecución con EquiFrame, elige el extra del
 motor que utilice tu plan.
 
+En Linux ARM64 y otras plataformas sin un R incluido, el modo automático busca
+`Rscript` en `PATH`. Usa `--rscript` si necesitas indicar su ruta. Cuando
+no hay un ejecutable disponible, el informe marca la comprobación con R como
+`not_evaluable`. La falta de confirmación impide aprobar la salida.
+
 ```sh
 python -m pip install equiframe
 equiframe sercop accept solicitud.json --reference-binding referencia.json --output evidencia

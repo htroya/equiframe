@@ -19,6 +19,14 @@ from equiframe.evidence import canonical_bytes, describe_file, publish_json
 from equiframe.local import local_path
 
 
+def require_automatic_r() -> None:
+    try:
+        _platform()
+    except ef.CapabilityError:
+        if shutil.which("Rscript") is None:
+            pytest.skip("no bundled or system Rscript for this platform")
+
+
 def write_arrow(table: pa.Table, path: Path) -> ef.ArtifactRef:
     with path.open("xb") as stream, pa.ipc.new_file(stream, table.schema) as writer:
         writer.write_table(table)
@@ -213,6 +221,7 @@ def test_acceptance_reconciles_forest_with_independent_evidence(
 def test_contract_failures_are_visible_in_the_case(
     tmp_path, monkeypatch, fault, forest, scope, name, case
 ):
+    require_automatic_r()
     monkeypatch.setattr(_sercop, "score_profile", lambda *_: {"state": forest})
     code, report = call(tmp_path, fault)
     assert code == 1 and report["publishable"] is False
@@ -231,6 +240,8 @@ def test_contract_failures_are_visible_in_the_case(
 
 @pytest.mark.parametrize("changed", [None, "reference", "binding", "receipt", "invalid_json"])
 def test_accept_execution_requires_bound_artifacts(tmp_path, monkeypatch, changed):
+    if changed is None:
+        require_automatic_r()
     request(tmp_path, "")
     monkeypatch.setattr(_sercop, "score_profile", lambda *_: {"state": "no_alert"})
     (receipt,) = (tmp_path / "execution").rglob("run.json")
@@ -367,10 +378,7 @@ def test_general_assessment_applies_all_components(
     tmp_path, fault, command, missing_r, exit_code, r_state, paired_state
 ):
     if not missing_r:
-        try:
-            _platform()
-        except ef.CapabilityError:
-            pytest.skip("no bundled R distribution for this platform")
+        require_automatic_r()
     doc = request(tmp_path, fault)
     (receipt,) = (tmp_path / "execution").rglob("run.json")
     arguments = (
@@ -482,11 +490,33 @@ def test_sercop_paired_signal_requires_the_bound_execution(tmp_path):
 
 @pytest.mark.parametrize(("fault", "expected"), [("", 0), ("one_cent", 1)])
 def test_sercop_nullable_amount_is_evaluated(tmp_path, fault, expected):
-    if _platform() is None:
-        pytest.skip("bundled R is unavailable")
+    require_automatic_r()
     code, report = call(tmp_path, fault, missing_amount=True)
     assert code == expected
     assert report["publishable"] is (expected == 0)
     result = report["isolation_forest"]["candidate"]
     assert result["state"] in ("alert", "no_alert")
     assert result["profile_policy"] == "sercop-grouped-reference-present-amounts-1"
+
+
+@pytest.mark.parametrize("use_system_r", [True, False])
+def test_sercop_auto_r_on_platform_without_bundle(tmp_path, monkeypatch, use_system_r):
+    if use_system_r and shutil.which("Rscript") is None:
+        pytest.skip("base R is required for the system fallback test")
+
+    def no_platform_bundle():
+        raise ef.CapabilityError("rscript_bundled_platform_unavailable")
+
+    monkeypatch.setattr(_sercop, "bundled_r", no_platform_bundle)
+    if not use_system_r:
+        monkeypatch.setenv("PATH", "")
+
+    code, report = call(tmp_path, "")
+    review = report["r_review"]["candidate"]
+    assert report["publishable"] is use_system_r
+    if use_system_r:
+        assert code == 0 and review["state"] == "equivalent"
+        assert review["runtime"] == "system" and review["r_version"]
+    else:
+        assert code == 3 and review["state"] == "not_evaluable"
+        assert review["reason"] == "rscript_bundled_platform_unavailable"

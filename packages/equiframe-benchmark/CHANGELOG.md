@@ -1,4 +1,8 @@
-## 0.16.3 - Public beta
+## 0.16.4 - Public beta
+
+- Pair the benchmark with EquiFrame 0.16.4 and carry the compatible detector producer metadata.
+
+## 0.16.3 - Source tag
 
 - Pair the benchmark with EquiFrame 0.16.3 and admit its detector producer metadata. Published detector assets keep their original provenance.
 

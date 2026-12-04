@@ -1,4 +1,8 @@
-## 0.16.3 - Public beta
+## 0.16.4 - Public beta
+
+- Resolve automatic SERCOP review with native Rscript when the platform has no bundled runtime. Keep differences and incomplete verification blocked.
+
+## 0.16.3 - Source tag
 
 - Report the Isolation Forest score change against a bound expected output in hybrid and SERCOP assessments. The absolute detector, exact comparison and independent R review retain separate decisions.
 - Classify an absent required reference as incomplete evidence with exit code 3. Keep exit code 1 for altered captured bytes.

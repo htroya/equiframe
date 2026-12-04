@@ -13,8 +13,8 @@ the version. Project-owned code is MIT; third-party notices retain their terms.
 Registry ownership, upload and clean installation have their own gates; consult
 the verified release status rather than installing an unrelated homonym.
 
-For a local **0.16.3** candidate trial, replace the version pins below with
-`0.16.3` and use a verified private wheelhouse with both matching distributions
+For a local **0.16.4** candidate trial, replace the version pins below with
+`0.16.4` and use a verified private wheelhouse with both matching distributions
 and their resolved dependencies.
 
 ## Normal pip resolution from a private wheelhouse

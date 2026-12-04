@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 from importlib.resources import as_file, files
 from pathlib import Path
 from typing import Literal
@@ -154,9 +155,19 @@ def _review_capture_with_r(comparison: ComparisonResult, rscript: str) -> dict[s
     runtime = None
     origin = "explicit"
     if rscript == "auto":
-        runtime = bundled_r()
-        rscript = str(runtime.executable)
-        origin = "bundled"
+        try:
+            runtime = bundled_r()
+        except CapabilityError as error:
+            if str(error) != "rscript_bundled_platform_unavailable":
+                raise
+            system_rscript = shutil.which("Rscript")
+            if system_rscript is None:
+                raise
+            rscript = system_rscript
+            origin = "system"
+        else:
+            rscript = str(runtime.executable)
+            origin = "bundled"
     review = _review_with_r(
         comparison.left.data,
         comparison.right.data,
