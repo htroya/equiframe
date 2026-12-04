@@ -2270,16 +2270,17 @@ function renderTabla() {
   const tbody = document.getElementById('tbody-adj');
   if (!tbody) return;
   const fmtMonto = n => new Intl.NumberFormat('es-EC',{minimumFractionDigits:2}).format(n);
+  const v = x => (x == null || x === 'null') ? '—' : x;
   tbody.innerHTML = adjFiltradas.map(a => `
     <tr>
-      <td class="mono">${a.ocid}</td>
-      <td>${a.entidad}</td>
-      <td>${a.proveedor}</td>
-      <td class="num">${fmtMonto(a.monto)}</td>
-      <td>${a.moneda}</td>
-      <td>${a.fecha}</td>
-      <td>${estadoBadge(a.estado)}</td>
-      <td>${a.modalidad}</td>
+      <td class="mono">${v(a.ocid)}</td>
+      <td>${v(a.entidad)}</td>
+      <td>${v(a.proveedor)}</td>
+      <td class="num">${a.monto != null ? fmtMonto(a.monto) : '—'}</td>
+      <td>${v(a.moneda)}</td>
+      <td>${v(a.fecha)}</td>
+      <td>${estadoBadge(v(a.estado))}</td>
+      <td>${v(a.modalidad)}</td>
     </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--fg-3);padding:20px">Sin resultados</td></tr>';
   const countEl = document.getElementById('adj-count');
   if (countEl) countEl.textContent = `${fmtNum(_totalFiltrado)} adjudicaciones · snapshot ${EQ_CONFIG.snapshotId}`;
