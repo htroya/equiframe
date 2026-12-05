@@ -1,0 +1,164 @@
+{
+  "label": "candidate",
+  "installed_version": "0.16.4",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.15",
+  "pyarrow": "25.0.1",
+  "repeats": 5,
+  "reviewer_sha256": "8091d9609d9437dd122b7104d64d37d7c81d77e53769bbf132a368bada7b0a47",
+  "python_review_sha256": "c4e2eed5a839a83093bc680f12538b34b1bee154b28e13b3e217e635c8c476a8",
+  "workloads": {
+    "integers": {
+      "rows": 6500,
+      "columns": 6,
+      "transport_sha256": "a916365fa1077b723bc1ea8958f43c55a36e103d0708ab38cd2c1b48541f2ea6",
+      "transport": {
+        "seconds": [
+          0.06831180001609027,
+          0.06806429999414831,
+          0.07677819998934865,
+          0.06592170003568754,
+          0.0678812000551261
+        ],
+        "median_seconds": 0.06806429999414831
+      },
+      "end_to_end": {
+        "seconds": [
+          7.7383974000113085,
+          7.478314800013322,
+          7.851856899971608,
+          7.907826800015755,
+          8.091197600006126
+        ],
+        "median_seconds": 7.851856899971608
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    },
+    "money_and_text": {
+      "rows": 4800,
+      "columns": 5,
+      "transport_sha256": "338d9aca868c6051453edb606640c4312c8c8a95ca5bd543ccc1a2c84f4d6829",
+      "transport": {
+        "seconds": [
+          0.09221929998602718,
+          0.09650490002240986,
+          0.08842669997829944,
+          0.10152729996480048,
+          0.08804529998451471
+        ],
+        "median_seconds": 0.09221929998602718
+      },
+      "end_to_end": {
+        "seconds": [
+          4.065600399975665,
+          5.012964900000952,
+          4.027136899996549,
+          4.8269036000128835,
+          4.092694599996321
+        ],
+        "median_seconds": 4.092694599996321
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    },
+    "calendar": {
+      "rows": 5600,
+      "columns": 4,
+      "transport_sha256": "f4b450d4c1d1c56170154e09b9b8880ac657a99d66af1e959ef389600cdd7f1a",
+      "transport": {
+        "seconds": [
+          0.051664200029335916,
+          0.0510010999860242,
+          0.051615500007756054,
+          0.051216799998655915,
+          0.05134180001914501
+        ],
+        "median_seconds": 0.05134180001914501
+      },
+      "end_to_end": {
+        "seconds": [
+          4.824576999992132,
+          4.342626500001643,
+          4.530783499998506,
+          4.629399799974635,
+          4.433305400016252
+        ],
+        "median_seconds": 4.530783499998506
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    }
+  },
+  "calendar_cases": [
+    {
+      "left_bits": 32,
+      "right_bits": 32,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "equivalent",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 32,
+      "shift": 1,
+      "expected": "different",
+      "observed": "different",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 64,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "equivalent",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 64,
+      "shift": 1,
+      "expected": "different",
+      "observed": "different",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 32,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "equivalent",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 32,
+      "shift": 1,
+      "expected": "different",
+      "observed": "different",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 64,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "equivalent",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 64,
+      "shift": 1,
+      "expected": "different",
+      "observed": "different",
+      "complete": true,
+      "reason": null
+    }
+  ]
+}

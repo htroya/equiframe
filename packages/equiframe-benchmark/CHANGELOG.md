@@ -1,3 +1,7 @@
+## 0.16.5 - Public beta
+
+- Pair the benchmark with EquiFrame 0.16.5 and preserve compatibility with the existing detector artifacts.
+
 ## 0.16.4 - Public beta
 
 - Pair the benchmark with EquiFrame 0.16.4 and carry the compatible detector producer metadata.

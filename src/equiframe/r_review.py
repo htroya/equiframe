@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import tempfile
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import suppress
 from importlib.resources import as_file, files
 from pathlib import Path
@@ -267,9 +267,10 @@ def _signature(dtype: pa.DataType) -> str:
         return f"decimal:{dtype.precision}:{dtype.scale}"
     if pa.types.is_date32(dtype):
         return "date"
+    if pa.types.is_date64(dtype):
+        return "date:ms"
     if pa.types.is_timestamp(dtype):
         return f"timestamp:{dtype.unit}:{_hex(dtype.tz or '')}"
-    # date64 requires exact day divisibility; never truncate it to date32 here.
     raise CapabilityError("r_review_unsupported_physical_type")
 
 
@@ -286,30 +287,31 @@ def _expected(column: ColumnSpec) -> str:
     return dtype.kind
 
 
-def _token(scalar: pa.Scalar) -> str:
-    import pyarrow as pa
+def _float_token(scalar: pa.Scalar) -> str:
+    value = float(scalar.as_py())
+    if math.isnan(value):
+        return "Q"
+    if math.isinf(value):
+        return "P" if value > 0 else "M"
+    return "F" + repr(value)
 
-    if not scalar.is_valid:
-        return "N"
-    dtype = scalar.type
-    if pa.types.is_boolean(dtype):
-        return "B1" if scalar.as_py() else "B0"
-    if pa.types.is_integer(dtype):
-        return "I" + str(scalar.as_py())
-    if pa.types.is_floating(dtype):
-        value = float(scalar.as_py())
-        if math.isnan(value):
-            return "Q"
-        if math.isinf(value):
-            return "P" if value > 0 else "M"
-        return "F" + repr(value)
-    if pa.types.is_decimal(dtype):
-        return "D" + str(scalar.as_py())
-    if pa.types.is_date32(dtype):
-        return "A" + str(scalar.value)
-    if pa.types.is_timestamp(dtype):
-        return "T" + str(scalar.value)
-    return "S" + _hex(scalar.as_py())
+
+def _token_encoder(signature: str) -> Callable[[pa.Scalar], str]:
+    kind = signature.partition(":")[0]
+    if kind == "boolean":
+        return lambda scalar: "B1" if scalar.as_py() else "B0"
+    if kind == "float":
+        return _float_token
+    if kind == "string":
+        return lambda scalar: "S" + _hex(scalar.as_py())
+    if kind in ("date", "timestamp"):
+        prefix = "A" if kind == "date" else "T"
+        return lambda scalar: prefix + str(scalar.value)
+    if kind == "integer":
+        return lambda scalar: "I" + str(scalar.as_py())
+    if kind == "decimal":
+        return lambda scalar: "D" + str(scalar.as_py())
+    raise CapabilityError("r_review_unsupported_physical_type")
 
 
 def _capture(value: object, options: RReviewOptions, spec: ComparisonSpec) -> LoadedTable:
@@ -339,11 +341,17 @@ def _capture(value: object, options: RReviewOptions, spec: ComparisonSpec) -> Lo
 def _table_lines(loaded: LoadedTable) -> Iterator[str]:
     yield "EFR_TABLE_1"
     yield f"{loaded.table.num_rows}\t{loaded.table.num_columns}"
-    for field in loaded.table.schema:
-        yield _hex(field.name) + "\t" + _signature(field.type)
+    signatures = tuple(_signature(field.type) for field in loaded.table.schema)
+    encoders = tuple(_token_encoder(signature) for signature in signatures)
+    for field, signature in zip(loaded.table.schema, signatures, strict=True):
+        yield _hex(field.name) + "\t" + signature
     for batch in loaded.table.to_batches(max_chunksize=1024):
+        columns = tuple(zip(batch.columns, encoders, strict=True))
         for row in range(batch.num_rows):
-            yield "\t".join(_token(column[row]) for column in batch.columns)
+            yield "\t".join(
+                encode(cell) if (cell := column[row]).is_valid else "N"
+                for column, encode in columns
+            )
 
 
 def review_with_r(
@@ -404,6 +412,17 @@ def _review_with_r(
     try:
         check()
         _admit(spec)
+        if comparison is not None:
+            comparison = ComparisonResult.model_validate(comparison)
+            if comparison.spec_sha256 != details["spec_sha256"]:
+                raise CapabilityError("r_review_comparison_spec_mismatch")
+            if comparison.left is None or comparison.right is None:
+                raise CapabilityError("r_review_comparison_sources_unavailable")
+            if spec.policy.index != "ignore" and any(
+                source.table is not None and source.table.index is not None
+                for source in (comparison.left, comparison.right)
+            ):
+                raise CapabilityError("r_review_requires_explicit_index_policy")
         rscript = checked.rscript
         if rscript == "auto":
             rscript = "Rscript"
@@ -450,18 +469,8 @@ def _review_with_r(
                 directory / "right.txt", _table_lines(right_loaded)
             )
             if comparison is not None:
-                comparison = ComparisonResult.model_validate(comparison)
-                if comparison.spec_sha256 != details["spec_sha256"]:
-                    raise CapabilityError("r_review_comparison_spec_mismatch")
-                if comparison.left is None or comparison.right is None:
-                    raise CapabilityError("r_review_comparison_sources_unavailable")
+                assert comparison.left is not None and comparison.right is not None
                 for side, source in (("left", comparison.left), ("right", comparison.right)):
-                    if (
-                        source.table is not None
-                        and source.table.index is not None
-                        and spec.policy.index != "ignore"
-                    ):
-                        raise CapabilityError("r_review_requires_explicit_index_policy")
                     expected = _capture(source.data, checked, spec)
                     digest = hashlib.sha256()
                     size = 0
@@ -562,10 +571,17 @@ def _review_with_r(
                         process.kill()
                         process.wait()
             details["returncode"] = process.returncode
+            result_path = directory / "result.txt"
+            if (
+                process.returncode == 4
+                and result_path.is_file()
+                and result_path.stat().st_size <= 64
+                and result_path.read_bytes().splitlines() == [b"EFR_DATE64_NONINTEGRAL_DAY"]
+            ):
+                raise CapabilityError("r_review_date64_nonintegral_day")
             if process.returncode != 0:
                 raise CapabilityError("r_review_process_failed")
             check()
-            result_path = directory / "result.txt"
             if not result_path.is_file() or result_path.stat().st_size > 8192:
                 raise CapabilityError("r_review_invalid_process_result")
             lines = result_path.read_text(encoding="ascii").splitlines()

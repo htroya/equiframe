@@ -1,3 +1,8 @@
+## 0.16.5 - Public beta
+
+- Review Arrow date64 values as exact whole days in R, including comparisons with date32.
+- Reject incompatible comparison evidence before capturing tables and reduce repeated per-cell preparation work.
+
 ## 0.16.4 - Public beta
 
 - Resolve automatic SERCOP review with native Rscript when the platform has no bundled runtime. Keep differences and incomplete verification blocked.

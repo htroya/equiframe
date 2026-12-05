@@ -1,0 +1,163 @@
+{
+  "label": "0.16.4",
+  "installed_version": "0.16.4",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.15",
+  "pyarrow": "25.0.1",
+  "repeats": 5,
+  "reviewer_sha256": "137cdd8004ffab110ac8c2bb0492c08e14f29b3692c7857d62b52ac0ef2c7965",
+  "workloads": {
+    "integers": {
+      "rows": 6500,
+      "columns": 6,
+      "transport_sha256": "a916365fa1077b723bc1ea8958f43c55a36e103d0708ab38cd2c1b48541f2ea6",
+      "transport": {
+        "seconds": [
+          0.25689379998948425,
+          0.26484860002528876,
+          0.29083539999555796,
+          0.28060940001159906,
+          0.2868183999671601
+        ],
+        "median_seconds": 0.28060940001159906
+      },
+      "end_to_end": {
+        "seconds": [
+          10.634787100018002,
+          9.911723700002767,
+          10.014451000024565,
+          10.482659699977376,
+          9.773821900016628
+        ],
+        "median_seconds": 10.014451000024565
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    },
+    "money_and_text": {
+      "rows": 4800,
+      "columns": 5,
+      "transport_sha256": "338d9aca868c6051453edb606640c4312c8c8a95ca5bd543ccc1a2c84f4d6829",
+      "transport": {
+        "seconds": [
+          0.18113019998418167,
+          0.18130830000154674,
+          0.2001894999993965,
+          0.21838799997931346,
+          0.19333560002269223
+        ],
+        "median_seconds": 0.19333560002269223
+      },
+      "end_to_end": {
+        "seconds": [
+          4.944082000001799,
+          4.943082400015555,
+          4.803459200018551,
+          5.156030700018164,
+          4.862043600005563
+        ],
+        "median_seconds": 4.943082400015555
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    },
+    "calendar": {
+      "rows": 5600,
+      "columns": 4,
+      "transport_sha256": "f4b450d4c1d1c56170154e09b9b8880ac657a99d66af1e959ef389600cdd7f1a",
+      "transport": {
+        "seconds": [
+          0.16798269998980686,
+          0.17044109996641055,
+          0.17117759998654947,
+          0.17135170003166422,
+          0.16317109996452928
+        ],
+        "median_seconds": 0.17044109996641055
+      },
+      "end_to_end": {
+        "seconds": [
+          5.718141100020148,
+          5.9473979999893345,
+          5.598892300040461,
+          5.485259699984454,
+          5.426248800009489
+        ],
+        "median_seconds": 5.598892300040461
+      },
+      "r_version": "R version 4.6.2 (2026-10-29 ucrt)"
+    }
+  },
+  "calendar_cases": [
+    {
+      "left_bits": 32,
+      "right_bits": 32,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "equivalent",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 32,
+      "shift": 1,
+      "expected": "different",
+      "observed": "different",
+      "complete": true,
+      "reason": null
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 64,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    },
+    {
+      "left_bits": 32,
+      "right_bits": 64,
+      "shift": 1,
+      "expected": "different",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 32,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 32,
+      "shift": 1,
+      "expected": "different",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 64,
+      "shift": 0,
+      "expected": "equivalent",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    },
+    {
+      "left_bits": 64,
+      "right_bits": 64,
+      "shift": 1,
+      "expected": "different",
+      "observed": "not_evaluable",
+      "complete": false,
+      "reason": "r_review_unsupported_physical_type"
+    }
+  ]
+}

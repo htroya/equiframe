@@ -31,6 +31,23 @@ main <- function(directory) {
     int_compare <- function(left, right) {
         int_compare_canonical(integer_text(left), integer_text(right))
     }
+    day_from_milliseconds <- function(value) {
+        canonical <- integer_text(value)
+        if (canonical == "0") return(canonical)
+        negative <- startsWith(canonical, "-")
+        digits <- if (negative) substring(canonical, 2L) else canonical
+        # 86,400,000 = 864 * 100,000. An int64 prefix after removing five
+        # zeros fits exactly in a double. The full millisecond value may not.
+        width <- nchar(digits)
+        expect(width <= 19L)
+        if (width > 5L && endsWith(digits, "00000")) {
+            prefix <- as.numeric(substr(digits, 1L, width - 5L))
+            if (prefix %% 864L == 0) {
+                return(paste0(if (negative) "-" else "", sprintf("%.0f", prefix / 864L)))
+            }
+        }
+        stop(errorCondition("date64 requires whole days", class = "equiframe_date64_granularity"))
+    }
     twice <- function(value) {
         digits <- as.integer(strsplit(value, "", fixed = TRUE)[[1L]])
         carry <- 0L
@@ -145,9 +162,13 @@ main <- function(directory) {
         key <- paste0(bits, ":", as.integer(signed))
         if (!exists(key, envir = integer_ranges, inherits = FALSE)) {
             limit <- power_two(bits - as.integer(signed))
+            minimum <- if (signed) paste0("-", limit) else "0"
+            maximum <- subtract_one(limit)
             assign(key, list(
-                minimum = if (signed) paste0("-", limit) else "0",
-                maximum = subtract_one(limit)
+                minimum = minimum,
+                maximum = maximum,
+                minimum_width = nchar(minimum),
+                maximum_width = nchar(maximum)
             ), envir = integer_ranges)
         }
         get(key, envir = integer_ranges, inherits = FALSE)
@@ -160,7 +181,7 @@ main <- function(directory) {
             integer_range(as.integer(signature[2L]), signature[3L] == "1")
         } else NULL
     })
-    normalize <- function(token, column, signature, bounds) {
+    normalize <- function(token, column, signature, bounds, actual_type) {
         expect(nzchar(token))
         tag <- substr(token, 1L, 1L)
         value <- substring(token, 2L)
@@ -177,8 +198,12 @@ main <- function(directory) {
         } else if (kind == "integer") {
             expect(tag == "I")
             canonical <- integer_text(value)
-            if (int_compare_canonical(canonical, bounds$minimum) < 0L ||
-                int_compare_canonical(canonical, bounds$maximum) > 0L) violate()
+            width <- nchar(canonical)
+            if (startsWith(canonical, "-")) {
+                if (width >= bounds$minimum_width &&
+                    int_compare_canonical(canonical, bounds$minimum) < 0L) violate()
+            } else if (width >= bounds$maximum_width &&
+                       int_compare_canonical(canonical, bounds$maximum) > 0L) violate()
             token <- paste0("I", canonical)
         } else if (kind == "decimal") {
             expect(tag == "D")
@@ -200,7 +225,10 @@ main <- function(directory) {
             } else expect(nchar(token) == 1L)
         } else if (kind %in% c("date", "timestamp")) {
             expect(tag == if (kind == "date") "A" else "T")
-            token <- paste0(tag, integer_text(value))
+            canonical <- if (kind == "date" && actual_type == "date:ms") {
+                day_from_milliseconds(value)
+            } else integer_text(value)
+            token <- paste0(tag, canonical)
         } else stop("unsupported type", call. = FALSE)
         token
     }
@@ -233,14 +261,16 @@ main <- function(directory) {
             violate()
             return(NULL)
         }
-        if (!identical(unname(table$signatures[aligned]), unname(expected_types))) {
+        actual_types <- table$signatures[aligned]
+        if (!all(actual_types == expected_types |
+                 (expected_types == "date" & actual_types == "date:ms"))) {
             violate()
             return(NULL)
         }
         result <- lapply(table$data, function(row) {
             vapply(seq_len(count), function(j) {
                 normalize(row[aligned[j]], columns[[j]], column_signatures[[j]],
-                          column_integer_ranges[[j]])
+                          column_integer_ranges[[j]], actual_types[j])
             }, "")
         })
         encoded <- vapply(result, paste, "", collapse = "\t")
@@ -301,7 +331,10 @@ main <- function(directory) {
 
 arguments <- commandArgs(trailingOnly = TRUE)
 if (length(arguments) != 1L) quit(status = 2L)
-tryCatch(main(arguments[1L]), error = function(error) {
+tryCatch(main(arguments[1L]), equiframe_date64_granularity = function(error) {
+    writeLines("EFR_DATE64_NONINTEGRAL_DAY", file.path(arguments[1L], "result.txt"), useBytes = TRUE)
+    quit(status = 4L)
+}, error = function(error) {
     # No row values or paths are printed by the process error channel.
     writeLines("equiframe independent R review failed", stderr())
     quit(status = 3L)

@@ -184,7 +184,8 @@ class DetectorVersions(FrozenModel):
         "0.16.2",
         "0.16.3",
         "0.16.4",
-    ] = "0.16.4"
+        "0.16.5",
+    ] = "0.16.5"
     python: Text
     sklearn: Text | None = None
     numpy: Text | None = None

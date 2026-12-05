@@ -5,6 +5,7 @@ also ships a copy of its handbook under `equiframe/docs/`.
 
 | Version | Handbook at the source tag | Release information |
 | --- | --- | --- |
+| 0.16.5 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.5/docs/index.md) | [PyPI core](https://pypi.org/project/equiframe/0.16.5/) |
 | 0.16.4 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.4/docs/index.md) | [PyPI core](https://pypi.org/project/equiframe/0.16.4/) |
 | 0.16.2 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.2/docs/index.md) | [PyPI core](https://pypi.org/project/equiframe/0.16.2/) |
 | 0.16.1 | [Handbook](https://github.com/htroya/equiframe/blob/v0.16.1/docs/index.md) | [Maintenance release](https://github.com/htroya/equiframe/releases/tag/v0.16.1) |

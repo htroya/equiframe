@@ -161,7 +161,7 @@ o su promoción previa a columnas del contrato.
 
 Tipos admitidos: booleanos, cadenas UTF-8, enteros de 8–64 bits con signo o
 sin signo, decimales de precisión física admitida por Arrow, flotantes de
-32/64 bits, fechas `date32` y timestamps. Los enteros y decimales no se
+32/64 bits, fechas `date32` y `date64` de días completos, y timestamps. Los enteros y decimales no se
 convierten a `double` en R. Se distingue NULL de NaN; NaN puede ser distinto
 o estar prohibido. Se preservan signos de infinito; cero positivo y negativo
 se comparan según la igualdad numérica exacta existente.
@@ -177,7 +177,7 @@ Las siguientes configuraciones devuelven `not_evaluable` en esta versión:
 - Tolerancias numéricas, redondeo, alias de NULL o NaN convertido a NULL.
 - Restricciones `allowed_values` e intervalos temporales con límites.
 - Resolución de hora local (`assume_zone`), comparación zonificada por hora
-  de pared y tipos `date64`.
+  de pared y valores `date64` con una fracción de día.
 - Tipos tabulares anidados o metadatos que la captura fiel actual no admite.
 
 Estas limitaciones afectan únicamente a la revisión opcional en R. No
@@ -194,6 +194,9 @@ La captura de un plan nativo DuckDB precede al proceso R y puede bloquear
 dentro del motor; el tiempo cooperativo no constituye una interrupción dura
 de esa captura.
 
+Si se aporta una comparación previa, la revisión verifica su especificación y
+sus fuentes antes de leer las filas o iniciar R. Para `date64`, el transporte
+conserva los milisegundos y R comprueba que correspondan a días completos.
 El proceso usa `Rscript --vanilla --default-packages=NULL`, una carpeta
 temporal privada por operación y argumentos estructurados sin shell. Los
 archivos temporales se retiran al terminar, incluso ante fallo o cancelación.

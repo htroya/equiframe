@@ -58,10 +58,10 @@ Consulta [fuentes](universal-sources.md), [ventanas](migration-ir.md) y
 
 ## Release status
 
-**0.16.4** is the paired maintenance release of the Beta core and benchmark.
+**0.16.5** is the paired maintenance release of the Beta core and benchmark.
 See [hybrid ETL assessment](hybrid-assessment.md), the
 [installed quick start](quickstart.md) and the
-[release hashes](https://github.com/htroya/equiframe/releases/tag/v0.16.4).
+[release hashes](https://github.com/htroya/equiframe/releases/tag/v0.16.5).
 
 **0.15.8** is a published Beta. [Versioned handbook](https://github.com/htroya/equiframe/blob/v0.15.8/docs/index.md) · [SERCOP execution review](https://github.com/htroya/equiframe/blob/v0.15.8/docs/sercop-pretrained.md) · [ETL and CI guide](first-acceptance-0.15.8.md).
 

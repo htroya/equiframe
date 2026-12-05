@@ -9,6 +9,7 @@ import pyarrow as pa
 import pytest
 
 import equiframe as ef
+from equiframe import r_review
 from equiframe._bundled_r import _platform
 from equiframe.comparison_types import ComparisonPolicy
 from equiframe.diff_contracts import infer_diff_contract
@@ -134,6 +135,60 @@ def test_r_rejects_comparison_with_other_input_values(tmp_path):
     assert review.state == "not_evaluable"
     assert review.reason == "r_review_comparison_data_mismatch"
     assert review.binding is None
+
+
+def automatic_options():
+    try:
+        _platform()
+    except ef.CapabilityError:
+        if shutil.which("Rscript") is None:
+            pytest.skip("No bundled or system Rscript for this platform")
+    return RReviewOptions()
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_r_compares_mixed_physical_dates_without_losing_days(tmp_path, changed):
+    day = 86_400_000
+    left = pa.table({"day": pa.array([-1, 0, 1, None], type=pa.date32())})
+    right = pa.table(
+        {"day": pa.array([-day, 0, (2 if changed else 1) * day, None], type=pa.date64())}
+    )
+    compared = ef.diff(left, right, work_dir=tmp_path / "compare")
+    review = review_with_r(
+        left, right, contract=compared.spec, comparison=compared, options=automatic_options()
+    )
+    assert review.complete and review.binding is not None
+    assert review.state == compared.state == ("different" if changed else "equivalent")
+
+
+@pytest.mark.parametrize("subday", [1, -1])
+def test_r_rejects_date64_subday_values_even_beyond_exact_double_range(subday):
+    day = 86_400_000
+    edge = (2**63 - 1) // day * day
+    values = pa.table({"day": pa.array([edge + subday, -edge, None], type=pa.date64())})
+    reference = pa.table({"day": pa.array([edge, -edge, None], type=pa.date64())})
+    contract = infer_diff_contract(reference.schema)
+    options = automatic_options()
+    valid = review_with_r(reference, reference, contract=contract, options=options)
+    assert valid.complete and valid.state == "equivalent"
+    result = review_with_r(values, reference, contract=contract, options=options)
+    assert not result.complete and result.state == "not_evaluable"
+    assert result.reason == "InvalidExecutionInput"
+    assert result.returncode is None and result.binding is None
+
+
+def test_r_rejects_wrong_bound_spec_before_capturing_tables(tmp_path, monkeypatch):
+    table = pa.table({"value": [1, 2]})
+    compared = ef.diff(table, table, work_dir=tmp_path / "compare")
+    different = infer_diff_contract(pa.schema([("other", pa.int64())]))
+
+    def unexpected_capture(*args):
+        pytest.fail("The incompatible comparison should be rejected before reading tables")
+
+    monkeypatch.setattr(r_review, "_capture", unexpected_capture)
+    review = review_with_r(table, table, contract=different, comparison=compared)
+    assert not review.complete and review.binding is None
+    assert review.reason == "r_review_comparison_spec_mismatch"
 
 
 def test_previous_alert_survives_missing_r():
