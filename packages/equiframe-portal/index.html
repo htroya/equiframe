@@ -1293,6 +1293,7 @@ const EQ_CONFIG = {
         </select>
       </div>
       <button class="btn btn-outline btn-sm" onclick="limpiarFiltros()">✕ Limpiar</button>
+      <button class="btn btn-outline btn-sm" id="btn-csv" onclick="downloadCSV()">⬇ CSV</button>
     </div>
 
     <!-- KPIs -->
@@ -2118,6 +2119,78 @@ function _getFiltros() {
   if (entidad) filtros.entidad = entidad;
   if (periodo) filtros.periodo = periodo;
   return filtros;
+}
+
+async function downloadCSV() {
+  const btn = document.getElementById('btn-csv');
+  const filtros   = _getFiltros();
+  const isAdj     = vistaActual !== 'proc';
+  const MAX_PAGES = 10;
+  const PAGE_SIZE = 500;
+  btn.textContent = '⏳ Descargando…';
+  btn.disabled = true;
+  try {
+    let allItems = [];
+    let page = 0;
+    let total = Infinity;
+    while (allItems.length < total && page < MAX_PAGES) {
+      const resp = isAdj
+        ? await DS.adjudicaciones(filtros, page, PAGE_SIZE)
+        : await DS.procedimientos(filtros, page, PAGE_SIZE);
+      if (page === 0) total = resp.total;
+      allItems = allItems.concat(resp.items);
+      if (resp.items.length < PAGE_SIZE) break;
+      page++;
+    }
+
+    // Cabecera de metadatos
+    const snap    = EQ_CONFIG.snapshotId;
+    const periodo = filtros.periodo  || 'todos';
+    const estado  = filtros.estado   || 'todos';
+    const entidad = filtros.entidad  || 'todas';
+    const tipo    = isAdj ? 'adjudicaciones' : 'procedimientos';
+    const hoy     = new Date().toISOString().slice(0, 10);
+    const filas   = allItems.length;
+    const nota    = total > filas ? ` (primeras ${filas} de ${total})` : '';
+
+    const meta = [
+      `# Portal EquiFrame-SERCOP — Exportación CSV`,
+      `# Tipo: ${tipo} | Snapshot: ${snap} | Período: ${periodo} | Estado: ${estado} | Entidad: ${entidad}`,
+      `# Fecha exportación: ${hoy} | Filas: ${filas}${nota}`,
+    ].join('\n');
+
+    // Columnas según vista
+    const cols = isAdj
+      ? ['ocid','award_id','entidad','proveedor','monto','moneda','fecha','estado']
+      : ['ocid','entidad','objeto','monto_referencial','fecha_publicacion','estado','n_adjudicaciones'];
+
+    const escapeCell = v => {
+      if (v == null) return '';
+      const s = String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+
+    const header = cols.join(',');
+    const rows   = allItems.map(r => cols.map(c => escapeCell(r[c])).join(','));
+    const csv    = meta + '\n' + header + '\n' + rows.join('\n');
+
+    // Descarga
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `sercop-${tipo}-${snap}-${periodo}-${hoy}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('Error al generar CSV: ' + e.message);
+  } finally {
+    btn.textContent = '⬇ CSV';
+    btn.disabled = false;
+  }
 }
 
 function limpiarFiltros() {
