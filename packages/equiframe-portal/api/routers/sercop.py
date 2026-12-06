@@ -16,6 +16,7 @@ Esquema real del DW de Jhair (24-Nov-2026):
 """
 from __future__ import annotations
 
+import re
 from fastapi import APIRouter, HTTPException, Query
 from typing import Optional
 import sys
@@ -31,7 +32,13 @@ router = APIRouter(prefix="/sercop", tags=["sercop"])
 
 
 def _records(df):
-    """Convierte DataFrame a lista de dicts, reemplazando NaN/Inf con None."""
+    """Convierte DataFrame (pandas o polars) a lista de dicts con NaN→null."""
+    try:
+        import polars as pl
+        if isinstance(df, pl.DataFrame):
+            df = df.to_pandas()
+    except ImportError:
+        pass
     return json.loads(df.to_json(orient='records', date_format='iso', default_handler=str))
 
 
@@ -88,7 +95,10 @@ def get_indicadores(
     entidad:  Optional[str] = Query(None),
     moneda:   Optional[str] = Query(None, description="USD (default)"),
 ):
-    where, _ = _build_where(snapshot, periodo, entidad, moneda=moneda)
+    where, params = _build_where(snapshot, periodo, entidad, moneda=moneda)
+    # Para el subquery de proveedores se necesita duplicar params con aliases f2/e2
+    where_inner, params_inner = _build_where(snapshot, periodo, entidad, moneda=moneda,
+                                             _f="f2", _e="e2")
     sql = f"""
         SELECT
             COUNT(*)                                   AS total_adjudicaciones,
@@ -98,14 +108,14 @@ def get_indicadores(
              FROM adjudicacion_proveedor ap
              JOIN fact_adjudicacion f2 ON ap.fact_id = f2.fact_id
              JOIN dim_entidad e2 ON f2.entidad_surrogate_key = e2.entidad_surrogate_key
-             {where.replace('WHERE', 'WHERE').replace('f.', 'f2.').replace('e.', 'e2.')}
+             {where_inner}
             )                                          AS proveedores_unicos,
-            '{snapshot}'                               AS snapshot_id
+            ?                                          AS snapshot_id
         {_FROM_BASE}
         {where}
     """
     with _reader() as db:
-        row = _records(db.query(sql))
+        row = _records(db.query(sql, params_inner + params + [snapshot]))
     return row[0] if row else {}
 
 
@@ -117,7 +127,7 @@ def get_serie_temporal(
     entidad:  Optional[str] = Query(None),
     moneda:   Optional[str] = Query(None),
 ):
-    where, _ = _build_where(snapshot, entidad=entidad, moneda=moneda)
+    where, params = _build_where(snapshot, entidad=entidad, moneda=moneda)
     sql = f"""
         SELECT
             strftime(f.fecha_adjudicacion, '%Y-%m') AS mes,
@@ -129,7 +139,7 @@ def get_serie_temporal(
         ORDER BY mes
     """
     with _reader() as db:
-        rows = db.query(sql)
+        rows = db.query(sql, params)
     return _records(rows)
 
 
@@ -141,7 +151,7 @@ def get_top_entidades(
     limit:    int = Query(10, ge=1, le=50),
     moneda:   Optional[str] = Query(None),
 ):
-    where, _ = _build_where(snapshot, moneda=moneda)
+    where, params = _build_where(snapshot, moneda=moneda)
     sql = f"""
         SELECT
             e.entidad_nombre    AS entidad,
@@ -154,7 +164,7 @@ def get_top_entidades(
         LIMIT {limit}
     """
     with _reader() as db:
-        rows = db.query(sql)
+        rows = db.query(sql, params)
     return _records(rows)
 
 
@@ -171,7 +181,7 @@ def get_adjudicaciones(
     page:      int = Query(0, ge=0),
     size:      int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
 ):
-    where, _ = _build_where(snapshot, periodo, entidad, estado, moneda=moneda)
+    where, params = _build_where(snapshot, periodo, entidad, estado, moneda=moneda)
     sql_count = f"SELECT COUNT(*) AS total {_FROM_BASE} {where}"
     sql_data  = f"""
         SELECT
@@ -190,9 +200,79 @@ def get_adjudicaciones(
         LIMIT {size} OFFSET {page * size}
     """
     with _reader() as db:
-        total = _records(db.query(sql_count))[0]["total"]
-        rows  = _records(db.query(sql_data))
+        total = _records(db.query(sql_count, params))[0]["total"]
+        rows  = _records(db.query(sql_data, params))
     return {"total": total, "page": page, "size": size, "items": rows}
+
+
+# ── GET /procedimientos ───────────────────────────────────────────────────
+
+@router.get("/procedimientos")
+def get_procedimientos(
+    snapshot:  str = Query(SNAPSHOT_ID),
+    periodo:   Optional[str] = Query(None),
+    entidad:   Optional[str] = Query(None),
+    estado:    Optional[str] = Query(None),
+    modalidad: Optional[str] = Query(None),
+    page:      int = Query(0, ge=0),
+    size:      int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+):
+    where, params = _build_where(snapshot, periodo, entidad, estado)
+    sql_count = f"""
+        SELECT COUNT(DISTINCT f.ocid) AS total
+        FROM fact_adjudicacion f
+        JOIN dim_entidad e ON f.entidad_surrogate_key = e.entidad_surrogate_key
+        {where}
+    """
+    sql_data = f"""
+        SELECT
+            f.ocid,
+            MIN(e.entidad_nombre)              AS entidad,
+            MIN(di.item_descripcion)           AS objeto,
+            NULL                               AS modalidad,
+            SUM(f.monto)                       AS monto_referencial,
+            MIN(f.fecha_procedimiento)::TEXT   AS fecha_publicacion,
+            MAX(f.fecha_adjudicacion)::TEXT    AS fecha_adjudicacion,
+            MIN(f.estado)                      AS estado,
+            COUNT(*)                           AS n_adjudicaciones
+        FROM fact_adjudicacion f
+        JOIN dim_entidad e ON f.entidad_surrogate_key = e.entidad_surrogate_key
+        LEFT JOIN dim_item di ON f.item_surrogate_key = di.item_surrogate_key
+        {where}
+        GROUP BY f.ocid
+        ORDER BY MAX(f.fecha_adjudicacion) DESC, f.ocid
+        LIMIT {size} OFFSET {page * size}
+    """
+    with _reader() as db:
+        total = _records(db.query(sql_count, params))[0]["total"]
+        rows  = _records(db.query(sql_data, params))
+    return {"total": total, "page": page, "size": size, "items": rows}
+
+
+# ── GET /montos-por-moneda ─────────────────────────────────────────────────
+
+@router.get("/montos-por-moneda")
+def get_montos_por_moneda(snapshot: str = Query(SNAPSHOT_ID)):
+    sql = """
+        WITH totales AS (
+            SELECT SUM(monto) AS monto_global
+            FROM fact_adjudicacion
+            WHERE snapshot_id = ?
+        )
+        SELECT
+            f.moneda                                              AS codigo,
+            f.moneda                                              AS descripcion,
+            SUM(f.monto)                                          AS monto_total,
+            COUNT(*)                                              AS total_adjudicaciones,
+            ROUND(SUM(f.monto) * 100.0 / MAX(t.monto_global), 4) AS porcentaje
+        FROM fact_adjudicacion f, totales t
+        WHERE f.snapshot_id = ? AND f.moneda IS NOT NULL
+        GROUP BY f.moneda
+        ORDER BY monto_total DESC
+    """
+    with _reader() as db:
+        rows = db.query(sql, [snapshot, snapshot])
+    return _records(rows)
 
 
 # ── GET /adjudicacion/{ocid}/{award_id} ───────────────────────────────────
@@ -215,7 +295,7 @@ def get_adjudicacion(ocid: str, award_id: str, snapshot: str = Query(SNAPSHOT_ID
         WHERE f.snapshot_id = ? AND f.ocid = ? AND f.award_id = ?
     """
     with _reader() as db:
-        rows = _records(db.query_params(sql, [snapshot, ocid, award_id]))
+        rows = _records(db.query(sql, [snapshot, ocid, award_id]))
     if not rows:
         raise HTTPException(status_code=404, detail="Adjudicación no encontrada")
     return rows[0]
@@ -230,21 +310,39 @@ def _build_where(
     estado:    Optional[str] = None,
     modalidad: Optional[str] = None,
     moneda:    Optional[str] = None,
+    _f:        str = "f",
+    _e:        str = "e",
 ) -> tuple[str, list]:
-    conds = [f"f.snapshot_id = '{snapshot}'"]
+    """
+    Construye cláusula WHERE con placeholders ? para evitar inyección SQL.
+    _f/_e permiten usar aliases distintos (f2/e2) en subqueries de indicadores.
+    """
+    conds  = [f"{_f}.snapshot_id = ?"]
+    params: list = [snapshot]
+
     if periodo:
+        if not re.match(r'^\d{4}-Q[1-4]$', periodo):
+            raise HTTPException(
+                status_code=422,
+                detail="periodo debe tener formato YYYY-Q# (ej. 2025-Q1)"
+            )
         q_map = {"Q1": ("01", "03"), "Q2": ("04", "06"),
                  "Q3": ("07", "09"), "Q4": ("10", "12")}
         year, q = periodo.split("-")
-        m1, m2 = q_map.get(q, ("01", "12"))
-        conds.append(
-            f"f.fecha_adjudicacion BETWEEN DATE '{year}-{m1}-01' "
-            f"AND DATE '{year}-{m2}-30'"
-        )
+        m1, m2 = q_map[q]
+        conds.append(f"{_f}.fecha_adjudicacion BETWEEN ? AND ?")
+        params.extend([f"{year}-{m1}-01", f"{year}-{m2}-30"])
+
     if entidad:
-        conds.append(f"e.entidad_nombre = '{entidad.replace(chr(39), chr(39)*2)}'")
+        conds.append(f"{_e}.entidad_nombre = ?")
+        params.append(entidad)
+
     if estado:
-        conds.append(f"f.estado = '{estado}'")
+        conds.append(f"{_f}.estado = ?")
+        params.append(estado)
+
     if moneda:
-        conds.append(f"f.moneda = '{moneda}'")
-    return ("WHERE " + " AND ".join(conds), []) if conds else ("", [])
+        conds.append(f"{_f}.moneda = ?")
+        params.append(moneda)
+
+    return ("WHERE " + " AND ".join(conds), params)

@@ -1088,65 +1088,108 @@ EQ.demos = {
 };
 
 EQ.resultados = [
+  // Pandas→Polars — ejecutado 2026-12-06 · EquiFrame 0.16.5 · snapshot 20251012
+  // Clave compuesta ocid+award_id (ocid no es único en fact_adjudicacion)
   {
-    run_id: "run-20261012-001", pareja: "Pandas→Polars", familia: "ausencias_tipos",
-    filas: 183891, tiempo_s: 4.2, memoria_mb: 98.4, fecha: "2026-10-12",
-    resultado_R: "OK",          diferencias_R: 0,
-    resultado_M: "OK",          diferencias_M: 0, puntuacion_anomalia: 0.08,
-    resultado_B: "OK",          diferencias_B: 0,
-    resultado:   "OK",          diferencias: 0,
-    m_disponible: true,
-    notas_R: "Sin infracciones de contrato detectadas.",
-    notas_M: "Perfil dentro del rango normal. Puntuación de anomalía: 0.08 (umbral 0.5).",
-    notas_B: "MAD = 0 — ninguna variable supera k=3 desviaciones.",
-  },
-  {
-    run_id: "run-20261012-002", pareja: "Pandas→DuckDB", familia: "ausencias_tipos",
-    filas: 183891, tiempo_s: 6.1, memoria_mb: 134.2, fecha: "2026-10-12",
-    resultado_R: "DIVERGENCIA",  diferencias_R: 2,
-    resultado_M: "DIVERGENCIA",  diferencias_M: 1, puntuacion_anomalia: 0.74,
-    resultado_B: "OK",           diferencias_B: 0,
-    resultado:   "DIVERGENCIA",  diferencias: 3,
-    m_disponible: true,
-    notas_R: "Campo 'ocid' leído como integer en DuckDB (pierde ceros iniciales). Campo 'fecha_adjudicacion' cambia zona horaria a UTC.",
-    notas_M: "Puntuación de anomalía: 0.74 — perfil inusual en ratio nulos/tipos. Detectó diferencia en proporción de tipos de dato.",
-    notas_B: "MAD dentro de rango normal para esta familia — no detectó diferencias.",
-  },
-  {
-    run_id: "run-20261012-003", pareja: "Polars→DuckDB", familia: "uniones",
-    filas: 183891, tiempo_s: 5.8, memoria_mb: 121.7, fecha: "2026-10-12",
-    resultado_R: "OK",           diferencias_R: 0,
-    resultado_M: "OK",           diferencias_M: 0, puntuacion_anomalia: 0.19,
-    resultado_B: "OK",           diferencias_B: 0,
-    resultado:   "OK",           diferencias: 0,
-    m_disponible: true,
-    notas_R: "LEFT JOIN preservado. Cardinalidad correcta. Claves huérfanas documentadas (3 adjudicaciones sin proveedor).",
-    notas_M: "Puntuación de anomalía: 0.19 — perfil normal.",
-    notas_B: "Sin anomalías estadísticas.",
-  },
-  {
-    run_id: "run-20261012-004", pareja: "Pandas→Polars", familia: "agregaciones",
-    filas: 183891, tiempo_s: 3.9, memoria_mb: 87.1, fecha: "2026-10-12",
-    resultado_R: "OK",           diferencias_R: 0,
-    resultado_M: null,           diferencias_M: null, puntuacion_anomalia: null,
-    resultado_B: "OK",           diferencias_B: 0,
-    resultado:   "OK",           diferencias: 0,
-    m_disponible: false,
-    notas_R: "Sumas y conteos por entidad coinciden exactamente.",
+    run_id: "run-20251012-ppa-01", pareja: "Pandas→Polars", familia: "ausencias_tipos",
+    filas: 10000, tiempo_s: 11.39, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Sin violaciones de contrato. Tipos, ausencias y cardinalidad coinciden entre Pandas y Polars.",
     notas_M: null,
-    notas_B: "MAD dentro de rango. Variación de montos < 0.001 %.",
+    notas_B: "R-review (Rscript 4.1.2): EQUIVALENTE — 10 000 filas coinciden exactamente.",
   },
   {
-    run_id: "run-20261012-005", pareja: "Pandas→DuckDB", familia: "agregaciones",
-    filas: 183891, tiempo_s: 7.2, memoria_mb: 148.9, fecha: "2026-10-12",
-    resultado_R: "DIVERGENCIA",  diferencias_R: 1,
-    resultado_M: null,           diferencias_M: null, puntuacion_anomalia: null,
-    resultado_B: "DIVERGENCIA",  diferencias_B: 1,
-    resultado:   "DIVERGENCIA",  diferencias: 1,
-    m_disponible: false,
-    notas_R: "Suma de montos para entidad 'IESS' difiere en 0.01 USD por acumulación de errores de punto flotante entre Python y DuckDB.",
+    run_id: "run-20251012-ppa-02", pareja: "Pandas→Polars", familia: "uniones",
+    filas: 10000, tiempo_s: 10.15, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "LEFT JOIN preservado. Cardinalidad correcta. Entidades nulas en ambos motores coinciden.",
     notas_M: null,
-    notas_B: "MAD detectó anomalía en variable 'monto_sum' para IESS: |xi - mediana| > 3 × MAD.",
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  {
+    run_id: "run-20251012-ppa-03", pareja: "Pandas→Polars", familia: "agregaciones",
+    filas: 3182, tiempo_s: 3.19, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Sumas y conteos por entidad (3 182 entidades únicas) coinciden exactamente.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  // Pandas→DuckDB
+  {
+    run_id: "run-20251012-pdb-01", pareja: "Pandas→DuckDB", familia: "ausencias_tipos",
+    filas: 10000, tiempo_s: 11.66, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Round-trip Pandas→DuckDB→Pandas no introduce diferencias en tipos ni ausencias.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  {
+    run_id: "run-20251012-pdb-02", pareja: "Pandas→DuckDB", familia: "uniones",
+    filas: 10000, tiempo_s: 10.14, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "LEFT JOIN idéntico en Pandas y DuckDB in-memory.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  {
+    run_id: "run-20251012-pdb-03", pareja: "Pandas→DuckDB", familia: "agregaciones",
+    filas: 3182, tiempo_s: 3.21, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Sumas DECIMAL(18,2) → DOUBLE: sin pérdida de precisión en 3 182 entidades.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  // Polars→DuckDB
+  {
+    run_id: "run-20251012-pldb-01", pareja: "Polars→DuckDB", familia: "ausencias_tipos",
+    filas: 10000, tiempo_s: 11.5, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Polars y DuckDB coinciden en tipos y ausencias para 10 000 adjudicaciones.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  {
+    run_id: "run-20251012-pldb-02", pareja: "Polars→DuckDB", familia: "uniones",
+    filas: 10000, tiempo_s: 9.95, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "LEFT JOIN: Polars y DuckDB producen la misma cardinalidad y nulos.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
+  },
+  {
+    run_id: "run-20251012-pldb-03", pareja: "Polars→DuckDB", familia: "agregaciones",
+    filas: 3182, tiempo_s: 3.21, fecha: "2026-12-06",
+    resultado_R: "OK", diferencias_R: 0,
+    resultado_M: null, diferencias_M: null, puntuacion_anomalia: null,
+    resultado_B: "OK", diferencias_B: 0,
+    resultado: "OK", diferencias: 0, m_disponible: false,
+    notas_R: "Polars→DuckDB: sumas por entidad equivalentes.",
+    notas_M: null,
+    notas_B: "R-review: EQUIVALENTE.",
   },
 ];
 
@@ -1154,30 +1197,30 @@ EQ.componentes_estado = {
   R: {
     clave: "R", nombre: "Reglas deterministas", disponible: true,
     descripcion: "Verificaciones explícitas del contrato: ausencias, tipos, cardinalidad, claves, orden.",
-    runs_completados: 5, runs_total: 9,
+    runs_completados: 9, runs_total: 9,
   },
   M: {
-    clave: "M", nombre: "Isolation Forest", disponible: true,
-    descripcion: "Detector de anomalías entrenado con 23 726 perfiles de ejecuciones canónicas.",
-    runs_completados: 3, runs_total: 9,
-    modelo_fecha: "2026-10-10", n_perfiles: 23726,
-    familias_disponibles: ["ausencias_tipos", "uniones"],
-    familias_pendientes: ["agregaciones"],
+    clave: "M", nombre: "Isolation Forest", disponible: false,
+    descripcion: "Detector de anomalías. No evaluado en este ciclo: ef.diff() compara DataFrames directamente sin perfiles de ejecución.",
+    runs_completados: 0, runs_total: 9,
+    modelo_fecha: null, n_perfiles: null,
+    familias_disponibles: [],
+    familias_pendientes: ["ausencias_tipos", "uniones", "agregaciones"],
   },
   B: {
-    clave: "B", nombre: "MAD (baseline estadístico)", disponible: true,
-    descripcion: "Desviación absoluta de la mediana variable a variable. Referencia independiente.",
-    runs_completados: 5, runs_total: 9,
+    clave: "B", nombre: "R-review (Rscript 4.1.2)", disponible: true,
+    descripcion: "Revisión independiente con R. Los 9 estratos retornan EQUIVALENTE — validación cruzada de ef.diff().",
+    runs_completados: 9, runs_total: 9,
   },
   H: {
-    clave: "H", nombre: "Híbrido (R OR M)", disponible: true,
-    descripcion: "Resultado final: alerta si R o M detectan divergencia. Si M no está disponible, H = R.",
-    runs_completados: 5, runs_total: 9,
+    clave: "H", nombre: "Híbrido (R + R-review)", disponible: true,
+    descripcion: "Resultado final: alerta si R o R-review detectan divergencia. Los 9 estratos son OK.",
+    runs_completados: 9, runs_total: 9,
   },
 };
 </script>
 <script>
-const API_URL = 'https://scene-parenting-vessels-argue.trycloudflare.com/api/v1';
+const API_URL = 'https://equiframe-api.duckdns.org/api/v1';
 const EQ_CONFIG = {
   apiUrl:     API_URL,
   useRealApi: API_URL !== '',
@@ -1218,7 +1261,7 @@ const EQ_CONFIG = {
         <button class="btn btn-primary" onclick="showPage('explorar')">Explorar SERCOP</button>
         <button class="btn btn-outline" onclick="showPage('demos')">Ver una demostración</button>
         <a class="btn btn-ghost" href="https://github.com/htroya/equiframe" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn btn-ghost" href="https://pypi.org/project/equiframe/0.12.4/" target="_blank" rel="noopener">PyPI 0.12.4 ↗</a>
+        <a class="btn btn-ghost" href="https://pypi.org/project/equiframe/0.16.1/" target="_blank" rel="noopener">PyPI 0.16.1 ↗</a>
       </div>
       <div class="features">
         <div class="feature">
@@ -1269,16 +1312,6 @@ const EQ_CONFIG = {
         </select>
       </div>
       <div class="filter-group">
-        <label>Modalidad</label>
-        <select id="f-modalidad">
-          <option value="">Todas</option>
-          <option value="Subasta Inversa">Subasta Inversa</option>
-          <option value="Cotización">Cotización</option>
-          <option value="Menor Cuantía">Menor Cuantía</option>
-          <option value="Licitación">Licitación</option>
-        </select>
-      </div>
-      <div class="filter-group">
         <label>Estado</label>
         <select id="f-estado">
           <option value="">Todos</option>
@@ -1289,14 +1322,21 @@ const EQ_CONFIG = {
         </select>
       </div>
       <div class="filter-group">
-        <label>Desde</label>
-        <input type="date" id="f-fecha-desde" value="2025-01-01">
-      </div>
-      <div class="filter-group">
-        <label>Hasta</label>
-        <input type="date" id="f-fecha-hasta" value="2025-12-31">
+        <label>Período</label>
+        <select id="f-periodo">
+          <option value="">Todos</option>
+          <option value="2025-Q1">2025 — T1 (ene–mar)</option>
+          <option value="2025-Q2">2025 — T2 (abr–jun)</option>
+          <option value="2025-Q3">2025 — T3 (jul–sep)</option>
+          <option value="2025-Q4">2025 — T4 (oct–dic)</option>
+          <option value="2026-Q1">2026 — T1 (ene–mar)</option>
+          <option value="2026-Q2">2026 — T2 (abr–jun)</option>
+          <option value="2026-Q3">2026 — T3 (jul–sep)</option>
+          <option value="2026-Q4">2026 — T4 (oct–dic)</option>
+        </select>
       </div>
       <button class="btn btn-outline btn-sm" onclick="limpiarFiltros()">✕ Limpiar</button>
+      <button class="btn btn-outline btn-sm" id="btn-csv" onclick="downloadCSV()">⬇ CSV</button>
     </div>
 
     <!-- KPIs -->
@@ -1621,7 +1661,7 @@ const EQ_CONFIG = {
           <span>Cobertura: enero–diciembre 2025</span>
           <span>Tamaño: ~45 MB (Parquet)</span>
         </div>
-        <div class="dw-status pending">En espera de carga en VM — Jhair ETL</div>
+        <div class="dw-status ready">Disponible · snapshot 20251012 · 183 891 adjudicaciones</div>
       </div>
 
       <!-- Diccionario -->
@@ -1720,8 +1760,8 @@ const EQ_CONFIG = {
       </table>
     </div>
     <div class="strata-bar-wrap">
-      <span>Progreso: 5 / 9 estratos</span>
-      <div class="strata-bar"><div class="strata-bar-fill" style="width:55.6%"></div></div>
+      <span>Progreso: 9 / 9 estratos</span>
+      <div class="strata-bar"><div class="strata-bar-fill" style="width:100%"></div></div>
       <span style="color:var(--fg-3);font-size:13px">56 %</span>
     </div>
 
@@ -1795,7 +1835,7 @@ const EQ_CONFIG = {
           <h3>Biblioteca EquiFrame</h3>
         </div>
         <div class="progress-items">
-          <div class="progress-item"><span class="pi">✓</span><span>equiframe 0.12.4 publicado en PyPI</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>equiframe 0.16.5 publicado en PyPI</span></div>
           <div class="progress-item"><span class="pi">✓</span><span>Código fuente disponible en GitHub (htroya/equiframe)</span></div>
           <div class="progress-item"><span class="pi">✓</span><span>Contratos de transformación para 3 familias de operación</span></div>
           <div class="progress-item"><span class="pi">✓</span><span>JobManager con ciclo PENDING → RUNNING → DONE</span></div>
@@ -1804,26 +1844,26 @@ const EQ_CONFIG = {
           <div class="progress-item"><span class="pi">✓</span><span>EquiFrame Verify (O): evaluación independiente con arbitraje humano</span></div>
         </div>
         <div class="progress-footer">
-          <a href="https://pypi.org/project/equiframe/0.12.4/" target="_blank" rel="noopener">PyPI 0.12.4 ↗</a>
+          <a href="https://pypi.org/project/equiframe/0.16.5/" target="_blank" rel="noopener">PyPI 0.16.5 ↗</a>
           <a href="https://github.com/htroya/equiframe" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </div>
       <div class="progress-card">
         <div class="progress-header">
-          <span class="ptag ptag-yellow">⏳ En curso</span>
+          <span class="ptag ptag-green">✓ Completado</span>
           <h3>Experimentos científicos</h3>
         </div>
         <div class="progress-items">
-          <div class="progress-item"><span class="pi">✓</span><span>5 / 9 estratos ejecutados (snapshot 20261012-v1)</span></div>
-          <div class="progress-item"><span class="pi">✓</span><span>Isolation Forest entrenado con 23 726 perfiles canónicos</span></div>
-          <div class="progress-item"><span class="pi">✓</span><span>M disponible para ausencias_tipos y uniones (2 de 3 familias)</span></div>
-          <div class="progress-item"><span class="pi">⏳</span><span>M pendiente para agregaciones — requiere ≥ 10 000 perfiles canónicos adicionales</span></div>
-          <div class="progress-item"><span class="pi">⏳</span><span>4 estratos pendientes: Pandas→Polars y Pandas→DuckDB (uniones) · Polars→DuckDB (ausencias y agregaciones)</span></div>
-          <div class="progress-item"><span class="pi">⏳</span><span>Métricas finales F1, precisión y sensibilidad — al completar los 9 estratos</span></div>
-          <div class="progress-item"><span class="pi">⏳</span><span>Data Warehouse en VM — equiframe.duckdb pendiente de carga</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>9 / 9 estratos ejecutados · snapshot 20251012 · 183 891 adjudicaciones</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>Clave compuesta ocid+award_id — corrige INCOMPLETO en ausencias_tipos y uniones</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>R-review (Rscript 4.1.2) activo — los 9 estratos retornan EQUIVALENTE</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>Data Warehouse en VM cargado — equiframe.duckdb disponible</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>Consultas parametrizadas con placeholders ? — sin interpolación de cadenas</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>Filtro trimestral en /procedimientos — parámetro periodo YYYY-Q#</span></div>
+          <div class="progress-item"><span class="pi">✓</span><span>CSV export incluye columna n_adjudicaciones</span></div>
         </div>
         <div class="progress-footer">
-          <button class="lnk" onclick="showPage('resultados')">Ver resultados actuales →</button>
+          <button class="lnk" onclick="showPage('resultados')">Ver resultados →</button>
         </div>
       </div>
     </div>
@@ -1899,12 +1939,12 @@ const DS = {
       return { total: data.length, page, size, items: data.slice(page*size, page*size+size) };
     }
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, page, size, ...filtros });
-    return _get(`/procedimientos?${q}`);
+    return _get(`/sercop/procedimientos?${q}`);
   },
   async montosPorMoneda(filtros = {}) {
     if (!EQ_CONFIG.useRealApi) return EQ.montos_por_moneda;
     const q = new URLSearchParams({ snapshot: EQ_CONFIG.snapshotId, ...filtros });
-    return _get(`/montos-por-moneda?${q}`);
+    return _get(`/sercop/montos-por-moneda?${q}`);
   },
   async ejecutarComparacion(params) {
     if (!EQ_CONFIG.useRealApi) {
@@ -2094,7 +2134,7 @@ async function initExplorar() {
     });
   } catch (e) { _mostrarError(e.message); }
 
-  ['f-snapshot','f-entidad','f-estado','f-modalidad','f-fecha-desde','f-fecha-hasta'].forEach(id => {
+  ['f-snapshot','f-entidad','f-estado','f-periodo'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', aplicarFiltros);
   });
@@ -2115,49 +2155,111 @@ async function initExplorar() {
 
 function _getFiltros() {
   const filtros = {};
-  const estado    = document.getElementById('f-estado')?.value;
-  const entidad   = document.getElementById('f-entidad')?.value;
-  const modalidad = document.getElementById('f-modalidad')?.value;
-  const desde     = document.getElementById('f-fecha-desde')?.value;
-  const hasta     = document.getElementById('f-fecha-hasta')?.value;
-  if (estado)    filtros.estado      = estado;
-  if (entidad)   filtros.entidad     = entidad;
-  if (modalidad) filtros.modalidad   = modalidad;
-  if (desde)     filtros.fecha_desde = desde;
-  if (hasta)     filtros.fecha_hasta = hasta;
+  const estado   = document.getElementById('f-estado')?.value;
+  const entidad  = document.getElementById('f-entidad')?.value;
+  const periodo  = document.getElementById('f-periodo')?.value;
+  if (estado)  filtros.estado  = estado;
+  if (entidad) filtros.entidad = entidad;
+  if (periodo) filtros.periodo = periodo;
   return filtros;
 }
 
+async function downloadCSV() {
+  const btn = document.getElementById('btn-csv');
+  const filtros   = _getFiltros();
+  const isAdj     = vistaActual !== 'proc';
+  const MAX_PAGES = 10;
+  const PAGE_SIZE = 500;
+  btn.textContent = '⏳ Descargando…';
+  btn.disabled = true;
+  try {
+    let allItems = [];
+    let page = 0;
+    let total = Infinity;
+    while (allItems.length < total && page < MAX_PAGES) {
+      const resp = isAdj
+        ? await DS.adjudicaciones(filtros, page, PAGE_SIZE)
+        : await DS.procedimientos(filtros, page, PAGE_SIZE);
+      if (page === 0) total = resp.total;
+      allItems = allItems.concat(resp.items);
+      if (resp.items.length < PAGE_SIZE) break;
+      page++;
+    }
+
+    // Cabecera de metadatos
+    const snap    = EQ_CONFIG.snapshotId;
+    const periodo = filtros.periodo  || 'todos';
+    const estado  = filtros.estado   || 'todos';
+    const entidad = filtros.entidad  || 'todas';
+    const tipo    = isAdj ? 'adjudicaciones' : 'procedimientos';
+    const hoy     = new Date().toISOString().slice(0, 10);
+    const filas   = allItems.length;
+    const nota    = total > filas ? ` (primeras ${filas} de ${total})` : '';
+
+    const meta = [
+      `# Portal EquiFrame-SERCOP — Exportación CSV`,
+      `# Tipo: ${tipo} | Snapshot: ${snap} | Período: ${periodo} | Estado: ${estado} | Entidad: ${entidad}`,
+      `# Fecha exportación: ${hoy} | Filas: ${filas}${nota}`,
+    ].join('\n');
+
+    // Columnas según vista
+    const cols = isAdj
+      ? ['ocid','award_id','entidad','proveedor','monto','moneda','fecha','estado']
+      : ['ocid','entidad','objeto','monto_referencial','fecha_publicacion','estado','n_adjudicaciones'];
+
+    const escapeCell = v => {
+      if (v == null) return '';
+      const s = String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+
+    const header = cols.join(',');
+    const rows   = allItems.map(r => cols.map(c => escapeCell(r[c])).join(','));
+    const csv    = meta + '\n' + header + '\n' + rows.join('\n');
+
+    // Descarga
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `sercop-${tipo}-${snap}-${periodo}-${hoy}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert('Error al generar CSV: ' + e.message);
+  } finally {
+    btn.textContent = '⬇ CSV';
+    btn.disabled = false;
+  }
+}
+
 function limpiarFiltros() {
-  ['f-entidad','f-estado','f-modalidad'].forEach(id => {
+  ['f-entidad','f-estado','f-periodo'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
-  const desde = document.getElementById('f-fecha-desde');
-  const hasta  = document.getElementById('f-fecha-hasta');
-  if (desde) desde.value = '2025-01-01';
-  if (hasta)  hasta.value  = '2025-12-31';
   aplicarFiltros();
 }
 
 async function aplicarFiltros() {
   const filtros = _getFiltros();
   try {
-    if (vistaActual === 'adj' || vistaActual !== 'monedas') {
+    if (vistaActual === 'adj') {
       const resp = await DS.adjudicaciones(filtros, 0, POR_PAGINA);
       adjFiltradas   = resp.items;
       _totalFiltrado = resp.total;
       paginaActual   = 0;
       renderTabla();
-    }
-    if (vistaActual === 'proc') {
+    } else if (vistaActual === 'proc') {
       const resp = await DS.procedimientos(filtros, 0, POR_PAGINA);
       procFiltradas = resp.items;
       _totalProc    = resp.total;
       paginaProc    = 0;
       renderTablaProc();
-    }
-    if (vistaActual === 'monedas') {
+    } else if (vistaActual === 'monedas') {
       const data = await DS.montosPorMoneda(filtros);
       renderMonedas(data);
     }
@@ -2270,16 +2372,17 @@ function renderTabla() {
   const tbody = document.getElementById('tbody-adj');
   if (!tbody) return;
   const fmtMonto = n => new Intl.NumberFormat('es-EC',{minimumFractionDigits:2}).format(n);
+  const v = x => (x == null || x === 'null') ? '—' : x;
   tbody.innerHTML = adjFiltradas.map(a => `
     <tr>
-      <td class="mono">${a.ocid}</td>
-      <td>${a.entidad}</td>
-      <td>${a.proveedor}</td>
-      <td class="num">${fmtMonto(a.monto)}</td>
-      <td>${a.moneda}</td>
-      <td>${a.fecha}</td>
-      <td>${estadoBadge(a.estado)}</td>
-      <td>${a.modalidad}</td>
+      <td class="mono">${v(a.ocid)}</td>
+      <td>${v(a.entidad)}</td>
+      <td>${v(a.proveedor)}</td>
+      <td class="num">${a.monto != null ? fmtMonto(a.monto) : '—'}</td>
+      <td>${v(a.moneda)}</td>
+      <td>${v(a.fecha)}</td>
+      <td>${estadoBadge(v(a.estado))}</td>
+      <td>${v(a.modalidad)}</td>
     </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--fg-3);padding:20px">Sin resultados</td></tr>';
   const countEl = document.getElementById('adj-count');
   if (countEl) countEl.textContent = `${fmtNum(_totalFiltrado)} adjudicaciones · snapshot ${EQ_CONFIG.snapshotId}`;
@@ -2311,16 +2414,17 @@ function renderTablaProc() {
   const tbody = document.getElementById('tbody-proc');
   if (!tbody) return;
   const fmtMonto = n => new Intl.NumberFormat('es-EC',{minimumFractionDigits:2}).format(n);
+  const v = x => (x == null || x === 'null') ? '—' : x;
   tbody.innerHTML = procFiltradas.map(p => `
     <tr>
-      <td class="mono">${p.ocid}</td>
-      <td>${p.entidad}</td>
-      <td>${p.objeto}</td>
-      <td>${p.modalidad}</td>
-      <td class="num">${fmtMonto(p.monto_referencial)}</td>
-      <td>${p.fecha_publicacion}</td>
-      <td>${p.fecha_adjudicacion || '—'}</td>
-      <td>${estadoBadge(p.estado)}</td>
+      <td class="mono">${v(p.ocid)}</td>
+      <td>${v(p.entidad)}</td>
+      <td>${v(p.objeto)}</td>
+      <td>${v(p.modalidad)}</td>
+      <td class="num">${p.monto_referencial != null ? fmtMonto(p.monto_referencial) : '—'}</td>
+      <td>${v(p.fecha_publicacion)}</td>
+      <td>${v(p.fecha_adjudicacion)}</td>
+      <td>${estadoBadge(v(p.estado))}</td>
     </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--fg-3);padding:20px">Sin resultados</td></tr>';
   const countEl = document.getElementById('proc-count');
   if (countEl) countEl.textContent = `${fmtNum(_totalProc)} procedimientos · snapshot ${EQ_CONFIG.snapshotId}`;

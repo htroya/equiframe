@@ -42,8 +42,9 @@ class ComparacionParams(BaseModel):
 # ── Consultas por familia ──────────────────────────────────────────────────
 
 def _sql_ausencias_tipos(snapshot: str, limit: str) -> str:
+    # award_id es necesario para clave compuesta ocid+award_id (ocid no es único)
     return f"""
-        SELECT f.ocid, CAST(f.monto AS DOUBLE) AS monto, f.moneda,
+        SELECT f.ocid, f.award_id, CAST(f.monto AS DOUBLE) AS monto, f.moneda,
                CAST(f.fecha_adjudicacion AS VARCHAR) AS fecha_adjudicacion,
                f.estado
         FROM fact_adjudicacion f
@@ -55,8 +56,9 @@ def _sql_ausencias_tipos(snapshot: str, limit: str) -> str:
 
 def _sql_uniones(snapshot: str, limit: str) -> str:
     # LEFT JOIN fact → dim_entidad; filas con entidad faltante quedan con NULL
+    # award_id requerido: ocid no es único en fact_adjudicacion
     return f"""
-        SELECT f.ocid, e.entidad_nombre, CAST(f.monto AS DOUBLE) AS monto
+        SELECT f.ocid, f.award_id, e.entidad_nombre, CAST(f.monto AS DOUBLE) AS monto
         FROM fact_adjudicacion f
         LEFT JOIN dim_entidad e ON f.entidad_surrogate_key = e.entidad_surrogate_key
         WHERE f.snapshot_id = '{snapshot}'
@@ -86,8 +88,8 @@ _SQL_BUILDERS = {
 }
 
 _KEYS_FOR = {
-    "ausencias_tipos": ["ocid"],
-    "uniones":         ["ocid"],
+    "ausencias_tipos": ["ocid", "award_id"],
+    "uniones":         ["ocid", "award_id"],
     "agregaciones":    ["entidad"],
 }
 
